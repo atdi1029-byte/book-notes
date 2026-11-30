@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4efe8">
+<title>DRAM and NAND Memory Pricing Cycle - Finance Guide</title>
+<link rel="stylesheet" href="../../book.css">
+<style>
+.prog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px; margin:1rem 0 1.5rem; }
+.prog-stat { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.7rem 0.9rem; }
+.prog-stat .n { display:block; font-size:1.5rem; color:#5a3e1a; line-height:1.1; }
+.prog-stat .l { display:block; font-size:0.75rem; color:#8a7a60; margin-top:0.2rem; }
+.prog-chart { position:relative; margin:0.5rem 0 0.4rem; }
+.prog-chart svg { width:100%; height:auto; display:block; overflow:visible; }
+.prog-chart .grid { stroke:#ddd3c0; stroke-width:1; }
+.prog-chart .axis { stroke:#c8bca4; stroke-width:1; }
+.prog-chart .tick { fill:#8a7a60; font-size:11px; }
+.prog-chart .ylab { fill:#8a7a60; font-size:11px; }
+.prog-chart .actual { fill:none; stroke:#9a5a22; stroke-width:2; stroke-linejoin:round; }
+.prog-chart .actual-dot { fill:#9a5a22; stroke:#f4efe8; stroke-width:2; }
+.prog-chart .model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .ceiling { stroke:#8a7a60; stroke-width:1; stroke-dasharray:2 4; }
+.prog-chart .here { stroke:#9a5a22; stroke-width:1; stroke-dasharray:2 3; opacity:0.6; }
+.prog-chart .dlabel { font-size:11px; fill:#3a2e1e; }
+.prog-chart .bar { fill:#9a5a22; opacity:0.75; }
+.prog-chart .bar.spike { fill:#6b3410; opacity:1; }
+.prog-legend .lg-spike::before { border-color:#6b3410; border-top-width:6px; }
+.prog-spikes { font-size:0.88rem; color:#5a3e1a; margin:-0.8rem 0 1.5rem; }
+.prog-chart .bar-model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .hit { fill:transparent; cursor:crosshair; }
+.prog-tip { position:absolute; pointer-events:none; display:none;
+  background:#3a2e1e; color:#f4efe8; font-size:12px; line-height:1.4;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; }
+.prog-legend { display:flex; gap:1.2rem; font-size:0.8rem; color:#5a3e1a;
+  margin:0 0 1.5rem; flex-wrap:wrap; }
+.prog-legend span::before { content:""; display:inline-block; width:18px; height:0;
+  border-top:2px solid; margin-right:6px; vertical-align:middle; }
+.prog-legend .lg-actual::before { border-color:#9a5a22; }
+.prog-legend .lg-model::before { border-color:#0e9488; border-top-style:dashed; }
+.prog-legend .lg-ceiling::before { border-color:#8a7a60; border-top-style:dotted; }
+.prog-eq { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.9rem 1.1rem; font-family:Georgia,serif; font-size:1.05rem; color:#3a2e1e;
+  margin:1rem 0; }
+.prog-eq .sub { display:block; font-size:0.85rem; color:#8a7a60; margin-top:0.4rem;
+  font-family:inherit; }
+.prog-note { font-size:0.85rem; color:#8a7a60; }
+.prog-link { font-size:0.85rem; margin:-0.8rem 0 1.2rem; }
+.prog-link a { color:#0e9488; }
+.ch-status { font-size:0.85rem; color:#5a3e1a; margin:-0.6rem 0 1.2rem; }
+.ch-status.done { color:#0e6b5f; background:#e3efe9; border:1px solid #b9d8cc;
+  border-radius:6px; padding:0.5rem 0.8rem; margin:0 0 1.2rem; }
+table.prog-table { font-size:0.85rem; margin:1rem 0; }
+.fg-bar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 1.5rem; padding: 0.6rem 0.9rem;
+  background: #e8e0d0; border-radius: 8px;
+  border: 1px solid #d4c8b0; font-size: 0.85rem;
+}
+.fg-btn {
+  background: none; border: 1px solid #d4c8b0; color: #3a2a1a;
+  padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+}
+.fg-btn:hover { border-color: #a08060; }
+.fg-btn.active { background: #a08060; color: #f4efe8; border-color: #a08060; }
+.fg-count { color: #a08060; margin-left: auto; }
+.tier { margin: 0 0 2rem; }
+.tier h2 {
+  font-weight: 400; font-size: 1.3rem; margin: 0 0 0.1rem;
+  padding-bottom: 0.35rem; border-bottom: 2px solid #d4c8b0;
+}
+.cat-card {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 0.7rem 0.9rem; margin: 0 0 0.5rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+  text-decoration: none; color: #3a2a1a; transition: all 0.2s;
+}
+.cat-card:hover { border-color: #a08060; background: #ded4c0; }
+.cat-card .cat-name { font-size: 1.05rem; }
+.cat-card .cat-count { margin-left: auto; color: #a08060; font-size: 0.8rem; white-space: nowrap; }
+.cat-card.done { opacity: 0.3; }
+.cat-card.fg-empty { display: none; }
+.tier-empty { color: #a08060; font-size: 0.8rem; margin: 0.4rem 0 0; }
+.concept-row {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 0.6rem 0.4rem; border-bottom: 1px solid #d4c8b0;
+  text-decoration: none; color: #3a2a1a;
+}
+.concept-row:hover { background: #ede5d6; }
+.concept-row .mark { width: 22px; text-align: center; color: #b8863b; flex: none; }
+.concept-row .mark.deep { color: #a08060; font-size: 0.7rem; }
+.concept-row.done .ctitle { opacity: 0.35; text-decoration: line-through; }
+.concept-row.fg-hidden, body.hide-done .concept-row.done,
+body.hide-done .cat-card.done { display: none; }
+.fg-hidden-note { color: #a08060; font-size: 0.8rem; margin: 0.6rem 0 0; }
+.books {
+  margin: 2rem 0 0; padding: 0.9rem 1.1rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+}
+.books h3 { font-weight: 400; font-size: 1rem; margin: 0 0 0.4rem; }
+.books ul { margin: 0; padding-left: 1.2rem; }
+.books li { font-size: 0.85rem; margin: 0.15rem 0; }
+.concept-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  color: #a08060; font-size: 0.8rem; margin: 0 0 1.2rem;
+}
+.concept-meta .star { color: #b8863b; }
+.concept-side {
+  margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d4c8b0;
+  color: #a08060; font-size: 0.85rem; line-height: 1.7;
+}
+.concept-side a { color: #3a2a1a; border-bottom: 1px dotted #a08060; text-decoration: none; }
+.concept-done {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1px solid #d4c8b0; border-radius: 4px;
+  padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+  color: #a08060; transition: all 0.2s; margin-top: 1.2rem;
+}
+.concept-done:hover { border-color: #4ade80; color: #4ade80; }
+.concept-done.on { border-color: #4ade80; background: #4ade80; color: #1a1008; }
+.back-link {
+  display: inline-block; margin-bottom: 1rem;
+  color: #a08060; text-decoration: none; font-size: 0.9rem;
+}
+.back-link:hover { color: #d4a574; }
+.vid-tab {
+  margin: 0 0 1.2rem; background: #e8e0d0; border: 1px solid #d4c8b0;
+  border-radius: 8px; overflow: hidden;
+}
+.vid-tab summary {
+  padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.85rem;
+  color: #3a2a1a; list-style: none; user-select: none;
+}
+.vid-tab summary::-webkit-details-marker { display: none; }
+.vid-tab summary::before {
+  content: '▶'; display: inline-block; margin-right: 0.5rem;
+  font-size: 0.7rem; transition: transform 0.2s;
+}
+.vid-tab[open] summary::before { transform: rotate(90deg); }
+.vid-tab .vid-status {
+  float: right; font-size: 0.75rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; margin-left: 0.5rem;
+}
+.vid-tab .vid-ok { background: #4ade8040; color: #2d6a4f; }
+.vid-tab .vid-err { background: #f8717140; color: #9b2c2c; }
+.vid-tab .vid-list {
+  padding: 0 0.9rem 0.7rem; margin: 0;
+  list-style: none; font-size: 0.8rem;
+}
+.vid-tab .vid-list li {
+  padding: 0.35rem 0; border-top: 1px solid #d4c8b0;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.vid-tab .vid-list .vid-date {
+  color: #a08060; white-space: nowrap; flex: none;
+}
+.vid-tab .vid-list .vid-concepts {
+  color: #a08060; white-space: nowrap; flex: none; font-size: 0.75rem;
+}
+.vid-tab .vid-none {
+  padding: 0.4rem 0.9rem 0.7rem; color: #a08060; font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none"
+ onclick="jumpToBookmark()">
+  <span class="bm-label" id="bmLabel"></span>
+  <button class="bm-clear"
+   onclick="event.stopPropagation();clearBookmark()">Clear</button>
+</div>
+<div class="bm-toast" id="bmToast"></div>
+<a class="back-link" href="../commodities-energy.html">&larr; Commodities &amp; Energy</a>
+
+<div class="concept-meta"><span>deep cut</span><span>Commodities &amp; Energy</span><span>added 2026-11-30</span></div>
+<h4 id="dram_memory_pricing_cycle">DRAM and NAND Memory Pricing Cycle</h4>
+
+<p><strong>DRAM</strong> (dynamic random-access memory) is the working memory in a computer. It holds whatever you are using right now: the twenty browser tabs, the spreadsheet, the game. It is fast but forgetful, because it empties when the power goes off. <strong>NAND flash</strong> is the storage, the drive that keeps your files, photos, and apps with the power off. Both are <strong>commodity chips</strong>. A gigabyte from one big maker is close to interchangeable with a gigabyte from another, so buyers mostly compare price. That is why their prices swing so hard. The <strong>memory pricing cycle</strong> is the repeating pattern in which prices surge when supply is tight, collapse when it is loose, and then surge again. It has run for decades, and each swing reshuffles who makes money.</p>
+
+<p>This matters because memory sits inside almost every electronic product, so its price travels well beyond chipmakers. When it jumps, laptop, phone, server, and car makers see their costs rise. They can absorb it, raise prices, cut specifications, or sell fewer units. The video's main point is that <strong>memory and storage went from about 15 to 18 percent of a PC's build cost to about 40 percent</strong>, per HP. Two parts among hundreds now take nearly half the bill of materials. For investors, the cycle also moves the stocks of memory makers, PC brands, and equipment suppliers, often in opposite directions. For consumers, it decides whether a Cyber Monday discount means anything.</p>
+
+<p>The mechanics start with how hard it is to add supply. Memory is made in fabrication plants, or <strong>fabs</strong>, that cost many billions of dollars and take two to three years to build and equip. Demand can jump in a quarter, but supply cannot. Only a handful of companies make most of the world's DRAM, and a similarly small group makes NAND. When demand outruns supply, buyers bid up spot and contract prices. Makers then earn fat margins and announce expansions. Those fabs arrive years later, often just as demand cools, and the resulting glut crashes prices. The lag between the decision to build and the moment capacity arrives is the engine of the cycle.</p>
+
+<p>The present upswing has an unusual cause: a shift in what the factories make, not simply more buyers. AI data centers need <strong>high-bandwidth memory (HBM)</strong>, a special stacked, ultra-fast DRAM that sits next to AI processors. HBM is harder to make and far more profitable per wafer, and it consumes more silicon than ordinary memory. So the same makers moved capacity toward HBM and away from the commodity memory that goes into laptops. Dell's vice chairman Jeff Clark put it plainly: factory capacity is going to AI memory at the expense of everything else. Total output did not collapse. The best slice of it was reserved for the highest bidder.</p>
+
+<blockquote>"Gartner says the price of the main type of memory chip was up five times from a year earlier in the second quarter. Not 5%, five times."</blockquote>
+
+<p>The video gives numbers you can follow. Gartner reported the main memory chip price up five times year over year in the second quarter. HP's Personal Systems unit took in about $11.8 billion, up 14 percent, while units shipped fell 29 percent. Dividing one by the other, HP collected roughly 60 percent more revenue per machine. Best Buy said its average selling price in computing rose about 25 percent while units fell by a mid-teens percentage. Gartner counted 55.4 million PCs shipped in the third quarter, down 22.4 percent. The butcher-shop analogy fits: a banquet hall (AI data centers) buys every good cut at any price, and everyone else bids against it. Dell's quarterly revenue of $54.9 billion, up about 103 percent, shows how large that hall has become.</p>
+
+<p>Investors use the cycle in a few practical ways. They track <strong>contract and spot prices</strong> for DRAM and NAND, which are published by research firms such as TrendForce, and treat turning points as the main signal. Memory stocks often peak when prices are still rising, because markets price the future. They tend to bottom when earnings look worst. Other signals include inventory levels at makers and customers, capital spending announcements, and <strong>bit shipment</strong> growth. On the buyer side, rising memory cost is a margin warning for PC and phone makers. In the video, HP's PC margin was only about 3 percent against a long-term target of 5 to 7 percent, a sign the cost was passing through HP toward the memory makers rather than enriching it.</p>
+
+<p>There are several gotchas. First, a higher average price is not all inflation. HP said premium products are now 69 percent of its PC lineup and AI PCs nearly 60 percent of shipments, so part of the 60 percent revenue-per-unit gain is <strong>mix shift</strong>, with buyers or companies trading up. The cheap laptop often did not rise 60 percent; it simply was not sold. Second, a sale percentage can mislead. Adobe expected peak discounts of 23 percent versus 22.8 percent last year, but if the list price is 25 percent higher, 23 percent off lands near last year's full price. Third, <strong>shrinkflation</strong> hides cost increases: Tesla's AI chip memory was cut from 144 GB to 96 GB. Always read the memory line on the spec sheet. Fourth, one-time items, like HP's tariff refunds in its 83 cents per share, can flatter a quarter.</p>
+
+<p>Cycles break when the assumptions behind them fail. If AI data center spending slows, HBM orders drop, and makers that rebuilt their factories around it are suddenly exposed, with high costs and a buyer that has stepped back. That is the video's "the banquet hall stops buying" scenario, and a price collapse could follow quickly. The opposite risk exists too. Gartner forecast in February that PC prices would rise 17 percent and shipments fall 10.4 percent, yet the third-quarter drop of 22.4 percent was more than twice as steep. Demand destruction can run ahead of forecasts. Shortages can also last longer than hoped: Dell's Clark expects the crunch to continue into 2027, and the HPE chief sees constraints until at least the second half of 2028. Rising prices can end up cutting the demand that supports them.</p>
+
+<p>The two halves of HP's business show who absorbs the pain. A company with 5,000 employees and aging laptops has to replace them, grumbles, and signs the purchase order, so commercial revenue rose 23 percent. A family can keep the old machine another year, so consumer units fell 31 percent. Buyers who can wait, wait. That gap shows how <strong>price elasticity</strong> (how much demand changes when price changes) differs across customers. It also explains why stocks can rally on falling units. Wall Street was rewarding revenue and the richer mix, even as the consumer base shrank, and it was reading the quarter's price increases as a sign that costs were being passed along.</p>
+
+<p>The memory cycle links to many other ideas. It is a classic <strong>commodity supercycle</strong> in miniature, with inelastic supply, lagged investment, and boom and bust. It connects to <strong>capital expenditure cycles</strong>, since AI spending by cloud giants is the demand shock behind everything here. It relates to <strong>margin squeeze</strong> and <strong>pricing power</strong>: memory makers have it, PC makers mostly do not. It touches <strong>inflation</strong> in consumer electronics, and <strong>tariffs</strong>, which also moved HP's earnings. Finally, it is a lesson in second-order effects: an investment boom in one corner of the economy can quietly tax people who never use the product, which is how the video frames an "AI tax" on a school laptop.</p>
+
+<p>To discuss this confidently, hold the chain in your head. AI data centers want HBM. Memory makers shift scarce fab capacity toward it. Commodity DRAM and NAND get tighter, and prices soar, with Gartner citing five times in one quarter. PC makers see memory go from roughly 15 to 18 percent of cost to about 40 percent. They raise prices, shift the mix upward, and sell fewer units, as HP's 29 percent unit drop shows. Consumers without urgency delay, and businesses pay. The cycle turns when new capacity arrives or AI orders slow. Four things to watch: units, memory's share of the bill, price trends, and data center order books.</p>
+<div class="concept-side">Related in this category: <a href="gold_futures.html">Gold Futures</a>, <a href="agricultural_input_cost_inflation.html">Agricultural Input Cost Inflation</a>, <a href="nitrogen_fertilizer_as_commodity.html">Nitrogen Fertilizer Pricing</a>, <a href="potash_supply_concentration_risk.html">Potash Supply Concentration Risk</a>, <a href="commodity_supply_shock.html">Commodity Supply Shock</a>, <a href="strategic_petroleum_reserve.html">Strategic Petroleum Reserve (SPR)</a></div>
+<button class="concept-done" data-slug="dram_memory_pricing_cycle" onclick="toggleDone('dram_memory_pricing_cycle')">&#x2713; Mark complete</button>
+<script>var BM_KEY = 'fg_c_dram_memory_pricing_cycle';</script>
+<script src="../../book.js"></script>
+<script src="../fg.js"></script>
+</body>
+</html>
