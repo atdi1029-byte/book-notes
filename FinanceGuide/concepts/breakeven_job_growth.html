@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4efe8">
+<title>Breakeven Job Growth - Finance Guide</title>
+<link rel="stylesheet" href="../../book.css">
+<style>
+.prog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px; margin:1rem 0 1.5rem; }
+.prog-stat { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.7rem 0.9rem; }
+.prog-stat .n { display:block; font-size:1.5rem; color:#5a3e1a; line-height:1.1; }
+.prog-stat .l { display:block; font-size:0.75rem; color:#8a7a60; margin-top:0.2rem; }
+.prog-chart { position:relative; margin:0.5rem 0 0.4rem; }
+.prog-chart svg { width:100%; height:auto; display:block; overflow:visible; }
+.prog-chart .grid { stroke:#ddd3c0; stroke-width:1; }
+.prog-chart .axis { stroke:#c8bca4; stroke-width:1; }
+.prog-chart .tick { fill:#8a7a60; font-size:11px; }
+.prog-chart .ylab { fill:#8a7a60; font-size:11px; }
+.prog-chart .actual { fill:none; stroke:#9a5a22; stroke-width:2; stroke-linejoin:round; }
+.prog-chart .actual-dot { fill:#9a5a22; stroke:#f4efe8; stroke-width:2; }
+.prog-chart .model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .ceiling { stroke:#8a7a60; stroke-width:1; stroke-dasharray:2 4; }
+.prog-chart .here { stroke:#9a5a22; stroke-width:1; stroke-dasharray:2 3; opacity:0.6; }
+.prog-chart .dlabel { font-size:11px; fill:#3a2e1e; }
+.prog-chart .bar { fill:#9a5a22; opacity:0.75; }
+.prog-chart .bar.spike { fill:#6b3410; opacity:1; }
+.prog-legend .lg-spike::before { border-color:#6b3410; border-top-width:6px; }
+.prog-spikes { font-size:0.88rem; color:#5a3e1a; margin:-0.8rem 0 1.5rem; }
+.prog-chart .bar-model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .hit { fill:transparent; cursor:crosshair; }
+.prog-tip { position:absolute; pointer-events:none; display:none;
+  background:#3a2e1e; color:#f4efe8; font-size:12px; line-height:1.4;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; }
+.prog-legend { display:flex; gap:1.2rem; font-size:0.8rem; color:#5a3e1a;
+  margin:0 0 1.5rem; flex-wrap:wrap; }
+.prog-legend span::before { content:""; display:inline-block; width:18px; height:0;
+  border-top:2px solid; margin-right:6px; vertical-align:middle; }
+.prog-legend .lg-actual::before { border-color:#9a5a22; }
+.prog-legend .lg-model::before { border-color:#0e9488; border-top-style:dashed; }
+.prog-legend .lg-ceiling::before { border-color:#8a7a60; border-top-style:dotted; }
+.prog-eq { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.9rem 1.1rem; font-family:Georgia,serif; font-size:1.05rem; color:#3a2e1e;
+  margin:1rem 0; }
+.prog-eq .sub { display:block; font-size:0.85rem; color:#8a7a60; margin-top:0.4rem;
+  font-family:inherit; }
+.prog-note { font-size:0.85rem; color:#8a7a60; }
+.prog-link { font-size:0.85rem; margin:-0.8rem 0 1.2rem; }
+.prog-link a { color:#0e9488; }
+.ch-status { font-size:0.85rem; color:#5a3e1a; margin:-0.6rem 0 1.2rem; }
+.ch-status.done { color:#0e6b5f; background:#e3efe9; border:1px solid #b9d8cc;
+  border-radius:6px; padding:0.5rem 0.8rem; margin:0 0 1.2rem; }
+table.prog-table { font-size:0.85rem; margin:1rem 0; }
+.fg-bar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 1.5rem; padding: 0.6rem 0.9rem;
+  background: #e8e0d0; border-radius: 8px;
+  border: 1px solid #d4c8b0; font-size: 0.85rem;
+}
+.fg-btn {
+  background: none; border: 1px solid #d4c8b0; color: #3a2a1a;
+  padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+}
+.fg-btn:hover { border-color: #a08060; }
+.fg-btn.active { background: #a08060; color: #f4efe8; border-color: #a08060; }
+.fg-count { color: #a08060; margin-left: auto; }
+.tier { margin: 0 0 2rem; }
+.tier h2 {
+  font-weight: 400; font-size: 1.3rem; margin: 0 0 0.1rem;
+  padding-bottom: 0.35rem; border-bottom: 2px solid #d4c8b0;
+}
+.cat-card {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 0.7rem 0.9rem; margin: 0 0 0.5rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+  text-decoration: none; color: #3a2a1a; transition: all 0.2s;
+}
+.cat-card:hover { border-color: #a08060; background: #ded4c0; }
+.cat-card .cat-name { font-size: 1.05rem; }
+.cat-card .cat-count { margin-left: auto; color: #a08060; font-size: 0.8rem; white-space: nowrap; }
+.cat-card.done { opacity: 0.3; }
+.cat-card.fg-empty { display: none; }
+.tier-empty { color: #a08060; font-size: 0.8rem; margin: 0.4rem 0 0; }
+.concept-row {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 0.6rem 0.4rem; border-bottom: 1px solid #d4c8b0;
+  text-decoration: none; color: #3a2a1a;
+}
+.concept-row:hover { background: #ede5d6; }
+.concept-row .mark { width: 22px; text-align: center; color: #b8863b; flex: none; }
+.concept-row .mark.deep { color: #a08060; font-size: 0.7rem; }
+.concept-row.done .ctitle { opacity: 0.35; text-decoration: line-through; }
+.concept-row.fg-hidden, body.hide-done .concept-row.done,
+body.hide-done .cat-card.done { display: none; }
+.fg-hidden-note { color: #a08060; font-size: 0.8rem; margin: 0.6rem 0 0; }
+.books {
+  margin: 2rem 0 0; padding: 0.9rem 1.1rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+}
+.books h3 { font-weight: 400; font-size: 1rem; margin: 0 0 0.4rem; }
+.books ul { margin: 0; padding-left: 1.2rem; }
+.books li { font-size: 0.85rem; margin: 0.15rem 0; }
+.concept-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  color: #a08060; font-size: 0.8rem; margin: 0 0 1.2rem;
+}
+.concept-meta .star { color: #b8863b; }
+.concept-side {
+  margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d4c8b0;
+  color: #a08060; font-size: 0.85rem; line-height: 1.7;
+}
+.concept-side a { color: #3a2a1a; border-bottom: 1px dotted #a08060; text-decoration: none; }
+.concept-done {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1px solid #d4c8b0; border-radius: 4px;
+  padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+  color: #a08060; transition: all 0.2s; margin-top: 1.2rem;
+}
+.concept-done:hover { border-color: #4ade80; color: #4ade80; }
+.concept-done.on { border-color: #4ade80; background: #4ade80; color: #1a1008; }
+.back-link {
+  display: inline-block; margin-bottom: 1rem;
+  color: #a08060; text-decoration: none; font-size: 0.9rem;
+}
+.back-link:hover { color: #d4a574; }
+.vid-tab {
+  margin: 0 0 1.2rem; background: #e8e0d0; border: 1px solid #d4c8b0;
+  border-radius: 8px; overflow: hidden;
+}
+.vid-tab summary {
+  padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.85rem;
+  color: #3a2a1a; list-style: none; user-select: none;
+}
+.vid-tab summary::-webkit-details-marker { display: none; }
+.vid-tab summary::before {
+  content: '▶'; display: inline-block; margin-right: 0.5rem;
+  font-size: 0.7rem; transition: transform 0.2s;
+}
+.vid-tab[open] summary::before { transform: rotate(90deg); }
+.vid-tab .vid-status {
+  float: right; font-size: 0.75rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; margin-left: 0.5rem;
+}
+.vid-tab .vid-ok { background: #4ade8040; color: #2d6a4f; }
+.vid-tab .vid-err { background: #f8717140; color: #9b2c2c; }
+.vid-tab .vid-list {
+  padding: 0 0.9rem 0.7rem; margin: 0;
+  list-style: none; font-size: 0.8rem;
+}
+.vid-tab .vid-list li {
+  padding: 0.35rem 0; border-top: 1px solid #d4c8b0;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.vid-tab .vid-list .vid-date {
+  color: #a08060; white-space: nowrap; flex: none;
+}
+.vid-tab .vid-list .vid-concepts {
+  color: #a08060; white-space: nowrap; flex: none; font-size: 0.75rem;
+}
+.vid-tab .vid-none {
+  padding: 0.4rem 0.9rem 0.7rem; color: #a08060; font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none"
+ onclick="jumpToBookmark()">
+  <span class="bm-label" id="bmLabel"></span>
+  <button class="bm-clear"
+   onclick="event.stopPropagation();clearBookmark()">Clear</button>
+</div>
+<div class="bm-toast" id="bmToast"></div>
+<a class="back-link" href="../economic-indicators.html">&larr; Economic Indicators</a>
+
+<div class="concept-meta"><span>standard</span><span>Economic Indicators</span><span>added 2026-12-05</span></div>
+<h4 id="breakeven_job_growth">Breakeven Job Growth</h4>
+
+<p><strong>Breakeven job growth</strong> is the number of new jobs the economy must add each month just to keep the unemployment rate from rising. Think of a bathtub with the drain open. The labor force is the water level. Each month some people join it, such as graduates, immigrants and people returning to work, and some leave it, mostly through retirement. If the net number of new job seekers is 40,000, then 40,000 new jobs are needed to hold unemployment steady. Fewer than that and the unemployment rate drifts up. More than that and it drifts down. The breakeven is not a law of nature or a published statistic. It is an estimate that researchers build from population and participation trends, and it changes over time.</p>
+
+<p>It matters because it changes how you read the most-watched number in markets, the monthly payroll headline. For decades the rule of thumb was that you needed roughly 100,000 to 150,000 jobs a month to keep up with a growing population, so anything below that looked weak. If the true breakeven is now a small fraction of that, the same headline means something completely different. A modest gain can be healthy, and a small loss can coexist with a falling unemployment rate. That affects what the Federal Reserve does with interest rates, and through the Fed it affects credit card rates, mortgage costs, bond yields and the stock market. Misreading the breakeven means misreading the Fed.</p>
+
+<p>The mechanics are a simple accounting identity. Unemployment is the number of people looking for work divided by the labor force, and the labor force is the employed plus the unemployed. To hold that ratio steady, jobs must grow in line with the labor force. So breakeven growth is roughly the monthly growth in the labor force, adjusted for whether participation is rising or falling. That growth has three drivers. One is population growth, which depends heavily on immigration. Another is demographics, because an aging population means more people reaching retirement age and leaving. The last is the participation rate, meaning how many people of working age are actually working or looking. Add the inflows, subtract the outflows, and the net figure is your breakeven.</p>
+
+<p>The video gives the numbers. Researchers at the Dallas Fed estimated the breakeven peaked near <strong>250,000 jobs a month in 2023</strong>, when immigration was surging and the labor force was swelling quickly. By mid-2025 they had it down to about 10,000. Bank of America puts it near 20,000 today, and Oxford Economics, at the high end, says about 50,000. Over the last three months, even after revisions, payrolls averaged 47,000 jobs a month. That sits right inside the range of those estimates. In other words, a job market that looks anemic by the old standard is roughly treading water by the new one, and that is why the video's headline of minus 6,000 jobs coexisted with unemployment falling.</p>
+
+<p>That example is worth walking through. In November, payrolls fell by 6,000, yet the unemployment rate dropped from 4.1% to 4.0%. The video explains why: the jobs figure comes from a survey of businesses, while the unemployment rate comes from a separate survey of households. In the household survey, the labor force shrank by 178,000 people while only 22,000 more people were counted as working. The unemployment rate fell because the denominator shrank, not because many people got hired. When the labor force is shrinking, you need almost no new jobs to keep unemployment from rising, and you may even lose a few and still see the rate improve. As the video puts it:</p>
+
+<blockquote>"An economy can lose 6,000 jobs and still watch unemployment fall. To you, that looks like a weak job market. To the Fed, it looks like a tight one. Same report, opposite conclusion."</blockquote>
+
+<p>Traders and investors use the breakeven as a filter. Rather than asking whether payrolls beat the consensus forecast, a more informed question is whether payrolls beat the breakeven, and what the unemployment rate did. If job growth sits above breakeven, unemployment should be falling and wage pressure building, which pushes the Fed toward higher rates. If growth sits well below breakeven, unemployment should be climbing, which is the real recession warning. The bond market shows this in practice. A bad headline normally sends Treasury yields sharply lower, but on this Friday the 10-year yield slipped only from about 5.07% to roughly 5%, seven basis points. The market had already adjusted to a world where a weak payroll number was not weak enough to change the Fed's mind.</p>
+
+<p>There are several gotchas. First, the breakeven is an estimate, and the estimates disagree widely: 10,000, 20,000 and 50,000 in the video, and the true figure is only known in hindsight. Second, payroll numbers are noisy and heavily revised. In this report the government erased another 78,000 jobs from September and October, cutting September from a 60,000 gain to 3,000. Third, the two surveys can diverge for months, so one report can send mixed signals. Fourth, a low breakeven is not automatically good news. It exists because fewer people are entering the labor force, which limits how fast the economy can grow without creating inflation. A tight market produced by a shrinking labor supply is not the same as a strong economy producing lots of jobs.</p>
+
+<p>There are also ways the framework can fail. If the breakeven estimate is too low, the Fed may conclude the market is tight while real slack is building underneath, and it could tighten into a genuine slowdown. The video hints at this risk. About 1.9 million Americans, or 28% of the unemployed, have been out of work for 27 weeks or longer, so the pain is concentrated among people who are stuck rather than fired. If immigration rebounds or discouraged workers return, the labor force would grow again and the breakeven would jump back up. Then a payroll gain that looks fine today would suddenly be too small, and unemployment would rise even though nothing about hiring had changed.</p>
+
+<p>Breakeven job growth ties into several other ideas. It sits behind the Fed's <strong>dual mandate</strong> of maximum employment and stable prices, because it lets the Fed judge whether employment is "maximum" even when payrolls disappoint. It connects to the <strong>labor force participation rate</strong>, since falling participation lowers the breakeven. It also links to wage growth and inflation, because a tight market can keep pay rising. In the video, wages rose 3% against 3.8% PCE inflation, so the squeeze fell on paychecks rather than on the job count. The Fed's answer was higher rates. Understanding the breakeven explains why: by its math, the job market is not what is broken.</p>
+<div class="concept-side">Related in this category: <a href="non_farm_payroll_report.html">Non-Farm Payroll (NFP) Report</a>, <a href="u6_unemployment_rate.html">U6 Unemployment Rate (Broad Labor Underutilization)</a>, <a href="adp_employment_report.html">ADP National Employment Report</a>, <a href="payroll_data_revision.html">Payroll Data Revision (BLS Benchmark Revision)</a>, <a href="challenger_gray_christmas_layoff_report.html">Challenger, Gray &amp; Christmas Job Cut Report</a>, <a href="average_hourly_earnings.html">Average Hourly Earnings (Wage Growth)</a></div>
+<button class="concept-done" data-slug="breakeven_job_growth" onclick="toggleDone('breakeven_job_growth')">&#x2713; Mark complete</button>
+<script>var BM_KEY = 'fg_c_breakeven_job_growth';</script>
+<script src="../../book.js"></script>
+<script src="../fg.js"></script>
+</body>
+</html>
