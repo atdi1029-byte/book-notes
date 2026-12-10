@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4efe8">
+<title>Ex-Dividend Date - Finance Guide</title>
+<link rel="stylesheet" href="../../book.css">
+<style>
+.prog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px; margin:1rem 0 1.5rem; }
+.prog-stat { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.7rem 0.9rem; }
+.prog-stat .n { display:block; font-size:1.5rem; color:#5a3e1a; line-height:1.1; }
+.prog-stat .l { display:block; font-size:0.75rem; color:#8a7a60; margin-top:0.2rem; }
+.prog-chart { position:relative; margin:0.5rem 0 0.4rem; }
+.prog-chart svg { width:100%; height:auto; display:block; overflow:visible; }
+.prog-chart .grid { stroke:#ddd3c0; stroke-width:1; }
+.prog-chart .axis { stroke:#c8bca4; stroke-width:1; }
+.prog-chart .tick { fill:#8a7a60; font-size:11px; }
+.prog-chart .ylab { fill:#8a7a60; font-size:11px; }
+.prog-chart .actual { fill:none; stroke:#9a5a22; stroke-width:2; stroke-linejoin:round; }
+.prog-chart .actual-dot { fill:#9a5a22; stroke:#f4efe8; stroke-width:2; }
+.prog-chart .model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .ceiling { stroke:#8a7a60; stroke-width:1; stroke-dasharray:2 4; }
+.prog-chart .here { stroke:#9a5a22; stroke-width:1; stroke-dasharray:2 3; opacity:0.6; }
+.prog-chart .dlabel { font-size:11px; fill:#3a2e1e; }
+.prog-chart .bar { fill:#9a5a22; opacity:0.75; }
+.prog-chart .bar.spike { fill:#6b3410; opacity:1; }
+.prog-legend .lg-spike::before { border-color:#6b3410; border-top-width:6px; }
+.prog-spikes { font-size:0.88rem; color:#5a3e1a; margin:-0.8rem 0 1.5rem; }
+.prog-chart .bar-model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .hit { fill:transparent; cursor:crosshair; }
+.prog-tip { position:absolute; pointer-events:none; display:none;
+  background:#3a2e1e; color:#f4efe8; font-size:12px; line-height:1.4;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; }
+.prog-legend { display:flex; gap:1.2rem; font-size:0.8rem; color:#5a3e1a;
+  margin:0 0 1.5rem; flex-wrap:wrap; }
+.prog-legend span::before { content:""; display:inline-block; width:18px; height:0;
+  border-top:2px solid; margin-right:6px; vertical-align:middle; }
+.prog-legend .lg-actual::before { border-color:#9a5a22; }
+.prog-legend .lg-model::before { border-color:#0e9488; border-top-style:dashed; }
+.prog-legend .lg-ceiling::before { border-color:#8a7a60; border-top-style:dotted; }
+.prog-eq { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.9rem 1.1rem; font-family:Georgia,serif; font-size:1.05rem; color:#3a2e1e;
+  margin:1rem 0; }
+.prog-eq .sub { display:block; font-size:0.85rem; color:#8a7a60; margin-top:0.4rem;
+  font-family:inherit; }
+.prog-note { font-size:0.85rem; color:#8a7a60; }
+.prog-link { font-size:0.85rem; margin:-0.8rem 0 1.2rem; }
+.prog-link a { color:#0e9488; }
+.ch-status { font-size:0.85rem; color:#5a3e1a; margin:-0.6rem 0 1.2rem; }
+.ch-status.done { color:#0e6b5f; background:#e3efe9; border:1px solid #b9d8cc;
+  border-radius:6px; padding:0.5rem 0.8rem; margin:0 0 1.2rem; }
+table.prog-table { font-size:0.85rem; margin:1rem 0; }
+.fg-bar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 1.5rem; padding: 0.6rem 0.9rem;
+  background: #e8e0d0; border-radius: 8px;
+  border: 1px solid #d4c8b0; font-size: 0.85rem;
+}
+.fg-btn {
+  background: none; border: 1px solid #d4c8b0; color: #3a2a1a;
+  padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+}
+.fg-btn:hover { border-color: #a08060; }
+.fg-btn.active { background: #a08060; color: #f4efe8; border-color: #a08060; }
+.fg-count { color: #a08060; margin-left: auto; }
+.tier { margin: 0 0 2rem; }
+.tier h2 {
+  font-weight: 400; font-size: 1.3rem; margin: 0 0 0.1rem;
+  padding-bottom: 0.35rem; border-bottom: 2px solid #d4c8b0;
+}
+.cat-card {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 0.7rem 0.9rem; margin: 0 0 0.5rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+  text-decoration: none; color: #3a2a1a; transition: all 0.2s;
+}
+.cat-card:hover { border-color: #a08060; background: #ded4c0; }
+.cat-card .cat-name { font-size: 1.05rem; }
+.cat-card .cat-count { margin-left: auto; color: #a08060; font-size: 0.8rem; white-space: nowrap; }
+.cat-card.done { opacity: 0.3; }
+.cat-card.fg-empty { display: none; }
+.tier-empty { color: #a08060; font-size: 0.8rem; margin: 0.4rem 0 0; }
+.concept-row {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 0.6rem 0.4rem; border-bottom: 1px solid #d4c8b0;
+  text-decoration: none; color: #3a2a1a;
+}
+.concept-row:hover { background: #ede5d6; }
+.concept-row .mark { width: 22px; text-align: center; color: #b8863b; flex: none; }
+.concept-row .mark.deep { color: #a08060; font-size: 0.7rem; }
+.concept-row.done .ctitle { opacity: 0.35; text-decoration: line-through; }
+.concept-row.fg-hidden, body.hide-done .concept-row.done,
+body.hide-done .cat-card.done { display: none; }
+.fg-hidden-note { color: #a08060; font-size: 0.8rem; margin: 0.6rem 0 0; }
+.books {
+  margin: 2rem 0 0; padding: 0.9rem 1.1rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+}
+.books h3 { font-weight: 400; font-size: 1rem; margin: 0 0 0.4rem; }
+.books ul { margin: 0; padding-left: 1.2rem; }
+.books li { font-size: 0.85rem; margin: 0.15rem 0; }
+.concept-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  color: #a08060; font-size: 0.8rem; margin: 0 0 1.2rem;
+}
+.concept-meta .star { color: #b8863b; }
+.concept-side {
+  margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d4c8b0;
+  color: #a08060; font-size: 0.85rem; line-height: 1.7;
+}
+.concept-side a { color: #3a2a1a; border-bottom: 1px dotted #a08060; text-decoration: none; }
+.concept-done {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1px solid #d4c8b0; border-radius: 4px;
+  padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+  color: #a08060; transition: all 0.2s; margin-top: 1.2rem;
+}
+.concept-done:hover { border-color: #4ade80; color: #4ade80; }
+.concept-done.on { border-color: #4ade80; background: #4ade80; color: #1a1008; }
+.back-link {
+  display: inline-block; margin-bottom: 1rem;
+  color: #a08060; text-decoration: none; font-size: 0.9rem;
+}
+.back-link:hover { color: #d4a574; }
+.vid-tab {
+  margin: 0 0 1.2rem; background: #e8e0d0; border: 1px solid #d4c8b0;
+  border-radius: 8px; overflow: hidden;
+}
+.vid-tab summary {
+  padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.85rem;
+  color: #3a2a1a; list-style: none; user-select: none;
+}
+.vid-tab summary::-webkit-details-marker { display: none; }
+.vid-tab summary::before {
+  content: '▶'; display: inline-block; margin-right: 0.5rem;
+  font-size: 0.7rem; transition: transform 0.2s;
+}
+.vid-tab[open] summary::before { transform: rotate(90deg); }
+.vid-tab .vid-status {
+  float: right; font-size: 0.75rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; margin-left: 0.5rem;
+}
+.vid-tab .vid-ok { background: #4ade8040; color: #2d6a4f; }
+.vid-tab .vid-err { background: #f8717140; color: #9b2c2c; }
+.vid-tab .vid-list {
+  padding: 0 0.9rem 0.7rem; margin: 0;
+  list-style: none; font-size: 0.8rem;
+}
+.vid-tab .vid-list li {
+  padding: 0.35rem 0; border-top: 1px solid #d4c8b0;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.vid-tab .vid-list .vid-date {
+  color: #a08060; white-space: nowrap; flex: none;
+}
+.vid-tab .vid-list .vid-concepts {
+  color: #a08060; white-space: nowrap; flex: none; font-size: 0.75rem;
+}
+.vid-tab .vid-none {
+  padding: 0.4rem 0.9rem 0.7rem; color: #a08060; font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none"
+ onclick="jumpToBookmark()">
+  <span class="bm-label" id="bmLabel"></span>
+  <button class="bm-clear"
+   onclick="event.stopPropagation();clearBookmark()">Clear</button>
+</div>
+<div class="bm-toast" id="bmToast"></div>
+<a class="back-link" href="../value-investing-equities.html">&larr; Value Investing &amp; Equities</a>
+
+<div class="concept-meta"><span>standard</span><span>Value Investing &amp; Equities</span><span>added 2026-12-10</span></div>
+<h4 id="ex_dividend_date">Ex-Dividend Date</h4>
+
+<p>The <strong>ex-dividend date</strong> is the first trading day on which a new buyer of a stock or fund no longer qualifies for the next dividend payment. Companies and funds declare a dividend on one date, pay it weeks later, and have to decide who gets it. They do that by setting a cutoff. Buy before the cutoff and the check is yours. Buy on or after the ex-dividend date and it goes to whoever owned the shares before you. The word "ex" means "without": the shares now trade without the dividend attached. In the video, the presenter notes that SCHD, the largest dividend fund in America, goes ex-dividend on the morning of its year-end payment, which is the moment the entitlement is cut.</p>
+
+<p>This matters because dividends are often described as free money, and the ex-dividend date is where that idea falls apart. A dividend is not a bonus layered on top of a stock's value. It is a piece of the company's value, in the form of cash the company or fund holds, being handed to shareholders. The ex-dividend date is the exact moment that cash stops belonging to the share price and starts belonging to a particular group of owners. It affects how income investors time purchases, how traders think about short-term price moves, how taxes are triggered, and how options on dividend-paying stocks are priced. It is a small ritual on the calendar with surprisingly wide consequences, and the video uses it to make a blunt point: there is no free lunch.</p>
+
+<p>The mechanics involve four dates, and people mix them up constantly. The <strong>declaration date</strong> is when the board announces the dividend amount. The <strong>record date</strong> is when the company checks its books to see who the registered shareholders are. The <strong>ex-dividend date</strong> comes before that, because trades take time to settle. U.S. stocks now settle one business day after the trade (T+1), so the ex-dividend date is normally the same day as the record date. Last comes the <strong>payment date</strong>, when cash lands in accounts. To get the dividend, you must buy before the ex-dividend date. If you buy on the ex-date itself, you are too late. If you sell on the ex-date, you still keep the dividend, because you owned the shares at the close of the day before.</p>
+
+<p>Here is the logic of the price drop. Imagine a fund holds stocks worth exactly $100 per share and has $0.28 per share in dividend cash sitting inside it, so each share is worth about $100.28. The moment the fund pays out that $0.28, the cash leaves the fund and goes to the holders of record. What remains is worth $100. A new buyer on the ex-date gets only the $100 of assets and no cash. So the market adjusts the opening price down by roughly the amount of the dividend. Exchanges even do this mechanically: the prior close is adjusted downward before the open, so the stock "opens lower" on a chart even though no one has lost anything. The money did not vanish. It moved from the price into the shareholder's pocket.</p>
+
+<p>The video gives a concrete case. SCHD hit its year-end cutoff the morning the presenter recorded, and he tells viewers to expect the price to open lower "by roughly the size of the check." He keeps coming back to a figure just under 28 cents. Last December's year-end payment was $0.2782 per share, so a repeat would mean a price adjustment of about 28 cents on a fund trading near $28 a share, or roughly 1%. The presenter also points out that the payment goes to the seller, who held the shares before the cutoff. His summary:</p>
+
+<blockquote>"The market takes the check right out of the price before you finish your coffee."</blockquote>
+
+<p>He also uses the number to show how fast the dividend is growing. If this December's check matches last year's, annual growth for 2026 will be under 1%. If the payout is to grow 7% for the year, the check would have to come in around 34.5 cents, a 24% jump. The ex-dividend payment is therefore both a price event and a scoreboard for the dividend's growth.</p>
+
+<p>Investors and traders use the date in a few practical ways. Income investors use it to confirm they own shares by the cutoff, and it tells them exactly when a payment is locked in. Some traders try <strong>dividend capture</strong>: buy just before the ex-date, collect the dividend, and sell right after. On paper it looks like a quick profit of one dividend. In practice the price usually drops by about the dividend amount, so the gain is cancelled out, and trading costs, bid-ask spreads and taxes turn the exercise into a small loss. Long-term investors are better served by ignoring the date as a timing tool. It is useful mainly as a reminder that price and payout move together and that a dividend is a transfer of value, not a creation of it.</p>
+
+<p>There are several nuances and common misconceptions. The first is that a drop on the ex-date is a loss. It is not: the shareholder's total wealth (shares plus cash) is unchanged, apart from taxes. The second is that the drop equals the dividend exactly. It is only <em>roughly</em> equal, because the market is also moving that day for other reasons, and the effect is easy to lose in normal price noise. Studies find the average drop is often slightly less than the dividend, partly because of taxes. The third is that buying right before the date is "getting" the dividend for free. You pay for it in the price, and you owe tax on it. In a taxable account, a dividend is income in the year you receive it, even if you only held the shares for a day. Buying a fund late in the year just before a large distribution can hand you a tax bill for gains you never enjoyed.</p>
+
+<p>Things can also work differently from the textbook version. Special dividends, which are very large one-time payments, can trigger exchange rules that set the ex-date after the payment date, and the price adjustment can be large enough to matter. Some stocks do not drop by the dividend at all, because news or market direction on that day overwhelms it. Companies can cut or cancel a declared dividend in rare cases, and the ex-date rules differ for foreign shares, for preferred stock and for stock dividends. Dividend-paying options are also affected: call buyers can be hurt by the ex-date drop, which is why deep in-the-money calls are often exercised early, just before it. And if your broker holds your shares on loan to short sellers, you may receive a substitute payment rather than a true dividend, which can be taxed differently.</p>
+
+<p>The ex-dividend date ties into the video's larger argument about <strong>yield</strong> and <strong>total return</strong>. Yield is the annual dividend divided by price. A fund's yield fell from 3.77% to 2.95% not because the check shrank but because the price rose: the dividend went from $1.03 to $1.05 while the price ran away from it. Total return counts both the price change and the dividends, and it is the figure that tells you how an investor actually did. The ex-date shows why the two cannot be pulled apart: a dividend paid is a price given up. It also links to the video's comparison with Treasuries, because both the 5% Treasury coupon and the 2.95% dividend are cash flows, but only the dividend has a price that adjusts down when it is paid and a payout that can grow. The question the presenter leaves with the viewer is not how big the check is today, but how fast it will grow and whether the earnings behind it can support that.</p>
+<div class="concept-side">Related in this category: <a href="comparable_store_sales.html">Comparable Store Sales (Same-Store Sales)</a>, <a href="economic_moat.html">Economic Moat (Competitive Moat)</a>, <a href="earnings_guidance.html">Earnings Guidance (Forward Guidance — Corporate)</a>, <a href="discounted_cash_flow_valuation.html">Discounted Cash Flow (DCF) Valuation</a>, <a href="corporate_stock_buybacks.html">Corporate Stock Buybacks (Share Repurchase Programs)</a>, <a href="buyback_blackout_window.html">Buyback Blackout Window</a></div>
+<button class="concept-done" data-slug="ex_dividend_date" onclick="toggleDone('ex_dividend_date')">&#x2713; Mark complete</button>
+<script>var BM_KEY = 'fg_c_ex_dividend_date';</script>
+<script src="../../book.js"></script>
+<script src="../fg.js"></script>
+</body>
+</html>

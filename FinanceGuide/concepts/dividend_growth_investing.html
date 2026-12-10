@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4efe8">
+<title>Dividend Growth Investing - Finance Guide</title>
+<link rel="stylesheet" href="../../book.css">
+<style>
+.prog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px; margin:1rem 0 1.5rem; }
+.prog-stat { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.7rem 0.9rem; }
+.prog-stat .n { display:block; font-size:1.5rem; color:#5a3e1a; line-height:1.1; }
+.prog-stat .l { display:block; font-size:0.75rem; color:#8a7a60; margin-top:0.2rem; }
+.prog-chart { position:relative; margin:0.5rem 0 0.4rem; }
+.prog-chart svg { width:100%; height:auto; display:block; overflow:visible; }
+.prog-chart .grid { stroke:#ddd3c0; stroke-width:1; }
+.prog-chart .axis { stroke:#c8bca4; stroke-width:1; }
+.prog-chart .tick { fill:#8a7a60; font-size:11px; }
+.prog-chart .ylab { fill:#8a7a60; font-size:11px; }
+.prog-chart .actual { fill:none; stroke:#9a5a22; stroke-width:2; stroke-linejoin:round; }
+.prog-chart .actual-dot { fill:#9a5a22; stroke:#f4efe8; stroke-width:2; }
+.prog-chart .model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .ceiling { stroke:#8a7a60; stroke-width:1; stroke-dasharray:2 4; }
+.prog-chart .here { stroke:#9a5a22; stroke-width:1; stroke-dasharray:2 3; opacity:0.6; }
+.prog-chart .dlabel { font-size:11px; fill:#3a2e1e; }
+.prog-chart .bar { fill:#9a5a22; opacity:0.75; }
+.prog-chart .bar.spike { fill:#6b3410; opacity:1; }
+.prog-legend .lg-spike::before { border-color:#6b3410; border-top-width:6px; }
+.prog-spikes { font-size:0.88rem; color:#5a3e1a; margin:-0.8rem 0 1.5rem; }
+.prog-chart .bar-model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .hit { fill:transparent; cursor:crosshair; }
+.prog-tip { position:absolute; pointer-events:none; display:none;
+  background:#3a2e1e; color:#f4efe8; font-size:12px; line-height:1.4;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; }
+.prog-legend { display:flex; gap:1.2rem; font-size:0.8rem; color:#5a3e1a;
+  margin:0 0 1.5rem; flex-wrap:wrap; }
+.prog-legend span::before { content:""; display:inline-block; width:18px; height:0;
+  border-top:2px solid; margin-right:6px; vertical-align:middle; }
+.prog-legend .lg-actual::before { border-color:#9a5a22; }
+.prog-legend .lg-model::before { border-color:#0e9488; border-top-style:dashed; }
+.prog-legend .lg-ceiling::before { border-color:#8a7a60; border-top-style:dotted; }
+.prog-eq { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.9rem 1.1rem; font-family:Georgia,serif; font-size:1.05rem; color:#3a2e1e;
+  margin:1rem 0; }
+.prog-eq .sub { display:block; font-size:0.85rem; color:#8a7a60; margin-top:0.4rem;
+  font-family:inherit; }
+.prog-note { font-size:0.85rem; color:#8a7a60; }
+.prog-link { font-size:0.85rem; margin:-0.8rem 0 1.2rem; }
+.prog-link a { color:#0e9488; }
+.ch-status { font-size:0.85rem; color:#5a3e1a; margin:-0.6rem 0 1.2rem; }
+.ch-status.done { color:#0e6b5f; background:#e3efe9; border:1px solid #b9d8cc;
+  border-radius:6px; padding:0.5rem 0.8rem; margin:0 0 1.2rem; }
+table.prog-table { font-size:0.85rem; margin:1rem 0; }
+.fg-bar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 1.5rem; padding: 0.6rem 0.9rem;
+  background: #e8e0d0; border-radius: 8px;
+  border: 1px solid #d4c8b0; font-size: 0.85rem;
+}
+.fg-btn {
+  background: none; border: 1px solid #d4c8b0; color: #3a2a1a;
+  padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+}
+.fg-btn:hover { border-color: #a08060; }
+.fg-btn.active { background: #a08060; color: #f4efe8; border-color: #a08060; }
+.fg-count { color: #a08060; margin-left: auto; }
+.tier { margin: 0 0 2rem; }
+.tier h2 {
+  font-weight: 400; font-size: 1.3rem; margin: 0 0 0.1rem;
+  padding-bottom: 0.35rem; border-bottom: 2px solid #d4c8b0;
+}
+.cat-card {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 0.7rem 0.9rem; margin: 0 0 0.5rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+  text-decoration: none; color: #3a2a1a; transition: all 0.2s;
+}
+.cat-card:hover { border-color: #a08060; background: #ded4c0; }
+.cat-card .cat-name { font-size: 1.05rem; }
+.cat-card .cat-count { margin-left: auto; color: #a08060; font-size: 0.8rem; white-space: nowrap; }
+.cat-card.done { opacity: 0.3; }
+.cat-card.fg-empty { display: none; }
+.tier-empty { color: #a08060; font-size: 0.8rem; margin: 0.4rem 0 0; }
+.concept-row {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 0.6rem 0.4rem; border-bottom: 1px solid #d4c8b0;
+  text-decoration: none; color: #3a2a1a;
+}
+.concept-row:hover { background: #ede5d6; }
+.concept-row .mark { width: 22px; text-align: center; color: #b8863b; flex: none; }
+.concept-row .mark.deep { color: #a08060; font-size: 0.7rem; }
+.concept-row.done .ctitle { opacity: 0.35; text-decoration: line-through; }
+.concept-row.fg-hidden, body.hide-done .concept-row.done,
+body.hide-done .cat-card.done { display: none; }
+.fg-hidden-note { color: #a08060; font-size: 0.8rem; margin: 0.6rem 0 0; }
+.books {
+  margin: 2rem 0 0; padding: 0.9rem 1.1rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+}
+.books h3 { font-weight: 400; font-size: 1rem; margin: 0 0 0.4rem; }
+.books ul { margin: 0; padding-left: 1.2rem; }
+.books li { font-size: 0.85rem; margin: 0.15rem 0; }
+.concept-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  color: #a08060; font-size: 0.8rem; margin: 0 0 1.2rem;
+}
+.concept-meta .star { color: #b8863b; }
+.concept-side {
+  margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d4c8b0;
+  color: #a08060; font-size: 0.85rem; line-height: 1.7;
+}
+.concept-side a { color: #3a2a1a; border-bottom: 1px dotted #a08060; text-decoration: none; }
+.concept-done {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1px solid #d4c8b0; border-radius: 4px;
+  padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+  color: #a08060; transition: all 0.2s; margin-top: 1.2rem;
+}
+.concept-done:hover { border-color: #4ade80; color: #4ade80; }
+.concept-done.on { border-color: #4ade80; background: #4ade80; color: #1a1008; }
+.back-link {
+  display: inline-block; margin-bottom: 1rem;
+  color: #a08060; text-decoration: none; font-size: 0.9rem;
+}
+.back-link:hover { color: #d4a574; }
+.vid-tab {
+  margin: 0 0 1.2rem; background: #e8e0d0; border: 1px solid #d4c8b0;
+  border-radius: 8px; overflow: hidden;
+}
+.vid-tab summary {
+  padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.85rem;
+  color: #3a2a1a; list-style: none; user-select: none;
+}
+.vid-tab summary::-webkit-details-marker { display: none; }
+.vid-tab summary::before {
+  content: '▶'; display: inline-block; margin-right: 0.5rem;
+  font-size: 0.7rem; transition: transform 0.2s;
+}
+.vid-tab[open] summary::before { transform: rotate(90deg); }
+.vid-tab .vid-status {
+  float: right; font-size: 0.75rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; margin-left: 0.5rem;
+}
+.vid-tab .vid-ok { background: #4ade8040; color: #2d6a4f; }
+.vid-tab .vid-err { background: #f8717140; color: #9b2c2c; }
+.vid-tab .vid-list {
+  padding: 0 0.9rem 0.7rem; margin: 0;
+  list-style: none; font-size: 0.8rem;
+}
+.vid-tab .vid-list li {
+  padding: 0.35rem 0; border-top: 1px solid #d4c8b0;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.vid-tab .vid-list .vid-date {
+  color: #a08060; white-space: nowrap; flex: none;
+}
+.vid-tab .vid-list .vid-concepts {
+  color: #a08060; white-space: nowrap; flex: none; font-size: 0.75rem;
+}
+.vid-tab .vid-none {
+  padding: 0.4rem 0.9rem 0.7rem; color: #a08060; font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none"
+ onclick="jumpToBookmark()">
+  <span class="bm-label" id="bmLabel"></span>
+  <button class="bm-clear"
+   onclick="event.stopPropagation();clearBookmark()">Clear</button>
+</div>
+<div class="bm-toast" id="bmToast"></div>
+<a class="back-link" href="../value-investing-equities.html">&larr; Value Investing &amp; Equities</a>
+
+<div class="concept-meta"><span>standard</span><span>Value Investing &amp; Equities</span><span>added 2026-12-10</span></div>
+<h4 id="dividend_growth_investing">Dividend Growth Investing</h4>
+
+<p><strong>Dividend growth investing</strong> is a strategy built around companies, or funds of companies, that pay part of their profits to shareholders in cash and raise that payment over time. The word that matters is "growth." A plain income investor asks how much a stock pays today. A dividend growth investor asks how much it will pay in five, ten, or twenty years, and whether the business can afford it. Your cash income is meant to behave like a salary that gets raises, not like a bond coupon that stays fixed. The video's argument is that the rate of growth matters more than the starting yield, and the two measures can point in different directions.</p>
+
+<p>This matters because most people who buy dividend stocks are really buying a stream of future cash. Retirees, savers, and anyone with a bonus or a matured CD need that stream to cover rent, groceries, and a mortgage, and those costs rise every year. A payment that never grows loses buying power quietly. The video notes that consumer prices were up 3.7% over the last full twelve months. A check growing 2% against 3.7% inflation is, in the host's words, "a pay cut that nobody had the courtesy to announce." Dividend growth is the main thing that lets equity income keep pace with the cost of living. It also shapes where billions of dollars flow, like the roughly $28 billion that went into SCHD this year.</p>
+
+<p>The mechanics start with a few definitions. <strong>Dividend yield</strong> is the annual cash payout divided by the current price. The <strong>dividend growth rate</strong> is how fast that payout rises year over year. Together they set your income path: yield decides the first check, and growth compounds it. A 2.95% yield growing 7% a year pays about $2,950 on $100,000 in year one, about $3,160 in year two, and about $5,070 by year eight. The same yield growing 2% a year reaches only about $3,450 by year eight. Growth comes from earnings: a company's profits rise, its board keeps the payout ratio (the share of profit paid out) roughly steady, and each raise follows. Without earnings growth, raises eventually run out.</p>
+
+<p>The video gives a concrete case. SCHD paid $1.05 a share over the past four quarters, against $1.03 in the four quarters before, about a 2% raise. Yet its yield fell from 3.77% to 2.95%. Nobody cut the dividend. The price rose, since the fund returned roughly 33% and took in about $28 billion that bid up the same stocks. The host's line is "same bird, much more expensive cage." That is the basic arithmetic of yield: when the denominator grows faster than the numerator, yield falls even as the check rises. Investors who bought years ago, when the yield was higher, still enjoy a handsome income on their original dollars. A new dollar gets today's lower yield.</p>
+
+<p>Now the comparison that drives the video. The 10-year Treasury pays about 5%, so $100,000 produces roughly $5,000 a year against the fund's $2,950. Dividend growth is the dividend investor's counterargument, since the Treasury coupon never rises. Run the numbers on the catch-up point: if the payout grows 7% a year from a 2.95% starting yield, the annual check reaches the Treasury's 5% after about eight years. If it grows only 2%, as SCHD's latest raise did, it takes about 27 years. The calculation is simple: divide the log of 5 over 2.95 by the log of one plus the growth rate. Small differences in growth rate change the waiting time enormously.</p>
+
+<blockquote>"If you buy a 2.95% yield, grow the payout by 7% a year, and it takes about eight years before your check actually catches up to what the plain old 10-year Treasury pays you on day one."</blockquote>
+
+<p>Investors use dividend growth in practical ways. First, they look at the growth record, not just the yield: how many years of consecutive raises, how fast, and whether earnings and cash flow cover the payment. The video points to the fund's past five years, when its payout grew better than 7% a year, and contrasts that with the latest 2% raise. Second, they use benchmarks. JP Morgan strategists expect S&P 500 payouts to rise about 6.5% this year, so a fund growing 2% is lagging the market's own pace. Third, they watch specific signals, like the year-end payment itself. Last December's check was $0.2782 a share. A repeat means growth under 1% for 2026, while 7% growth would need about 34.5 cents, a 24% jump.</p>
+
+<p>There are several gotchas. The catch-up math compares annual checks, not cumulative cash. Over the eight years it takes a 7%-growth payout to match the Treasury, you have collected less income than the bond would have paid, and you only break even on total cash later still. The comparison also ignores price: a Treasury returns your principal at maturity, while a fund's price can rise or fall, so a 33% gain one year says nothing about next year's. Taxes differ too. Treasury interest is exempt from state income tax and dividends are not, though the video leaves the value of that to your tax advisor. Finally, a "growth rate" quoted from the past is not a forecast, and a high yield can be a warning sign rather than a bargain.</p>
+
+<p>Dividend growth can fail, and the video says why. A dividend can only grow as fast as the profits behind it. When customers' paychecks lag prices and borrowing costs are at multi-year highs, a CFO must choose among raising the dividend, buying back stock, and paying down debt, and "the dividend, unfortunately, doesn't always win." If earnings stall, raises shrink or stop, and a cut can hit both the income and the share price at once, because dividend funds are held for reliability. There is also valuation risk. Money piling in, as the $51 billion into dividend funds this year, pushes prices up and yields down, which leaves less cushion if growth disappoints. And if rates rise further, as the Fed was widely expected to do, bond-like stocks can fall in price while the Treasury keeps paying.</p>
+
+<p>Dividend growth connects to several other ideas. It is the bridge between <strong>yield</strong> and <strong>total return</strong>, since a stock's return is its dividends plus its price change. It ties to the <strong>time value of money</strong> and the "bird in the hand" theory, which says cash now is worth more than a promise later. It sets up the opportunity-cost comparison with Treasuries and money market funds, where $124 billion flowed in during one week. TIPS, at 2.95% above inflation, add another benchmark because they protect the real value of the check. Finally, the ex-dividend date shows there is no free lunch: the price drops by about the size of the payout. The takeaway is to weigh the bird, meaning yield, growth, and price, before you hold it.</p>
+<div class="concept-side">Related in this category: <a href="comparable_store_sales.html">Comparable Store Sales (Same-Store Sales)</a>, <a href="economic_moat.html">Economic Moat (Competitive Moat)</a>, <a href="earnings_guidance.html">Earnings Guidance (Forward Guidance — Corporate)</a>, <a href="discounted_cash_flow_valuation.html">Discounted Cash Flow (DCF) Valuation</a>, <a href="corporate_stock_buybacks.html">Corporate Stock Buybacks (Share Repurchase Programs)</a>, <a href="buyback_blackout_window.html">Buyback Blackout Window</a></div>
+<button class="concept-done" data-slug="dividend_growth_investing" onclick="toggleDone('dividend_growth_investing')">&#x2713; Mark complete</button>
+<script>var BM_KEY = 'fg_c_dividend_growth_investing';</script>
+<script src="../../book.js"></script>
+<script src="../fg.js"></script>
+</body>
+</html>
