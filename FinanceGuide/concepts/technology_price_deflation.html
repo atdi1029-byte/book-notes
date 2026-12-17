@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4efe8">
+<title>Technology Price Deflation - Finance Guide</title>
+<link rel="stylesheet" href="../../book.css">
+<style>
+.prog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px; margin:1rem 0 1.5rem; }
+.prog-stat { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.7rem 0.9rem; }
+.prog-stat .n { display:block; font-size:1.5rem; color:#5a3e1a; line-height:1.1; }
+.prog-stat .l { display:block; font-size:0.75rem; color:#8a7a60; margin-top:0.2rem; }
+.prog-chart { position:relative; margin:0.5rem 0 0.4rem; }
+.prog-chart svg { width:100%; height:auto; display:block; overflow:visible; }
+.prog-chart .grid { stroke:#ddd3c0; stroke-width:1; }
+.prog-chart .axis { stroke:#c8bca4; stroke-width:1; }
+.prog-chart .tick { fill:#8a7a60; font-size:11px; }
+.prog-chart .ylab { fill:#8a7a60; font-size:11px; }
+.prog-chart .actual { fill:none; stroke:#9a5a22; stroke-width:2; stroke-linejoin:round; }
+.prog-chart .actual-dot { fill:#9a5a22; stroke:#f4efe8; stroke-width:2; }
+.prog-chart .model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .ceiling { stroke:#8a7a60; stroke-width:1; stroke-dasharray:2 4; }
+.prog-chart .here { stroke:#9a5a22; stroke-width:1; stroke-dasharray:2 3; opacity:0.6; }
+.prog-chart .dlabel { font-size:11px; fill:#3a2e1e; }
+.prog-chart .bar { fill:#9a5a22; opacity:0.75; }
+.prog-chart .bar.spike { fill:#6b3410; opacity:1; }
+.prog-legend .lg-spike::before { border-color:#6b3410; border-top-width:6px; }
+.prog-spikes { font-size:0.88rem; color:#5a3e1a; margin:-0.8rem 0 1.5rem; }
+.prog-chart .bar-model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .hit { fill:transparent; cursor:crosshair; }
+.prog-tip { position:absolute; pointer-events:none; display:none;
+  background:#3a2e1e; color:#f4efe8; font-size:12px; line-height:1.4;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; }
+.prog-legend { display:flex; gap:1.2rem; font-size:0.8rem; color:#5a3e1a;
+  margin:0 0 1.5rem; flex-wrap:wrap; }
+.prog-legend span::before { content:""; display:inline-block; width:18px; height:0;
+  border-top:2px solid; margin-right:6px; vertical-align:middle; }
+.prog-legend .lg-actual::before { border-color:#9a5a22; }
+.prog-legend .lg-model::before { border-color:#0e9488; border-top-style:dashed; }
+.prog-legend .lg-ceiling::before { border-color:#8a7a60; border-top-style:dotted; }
+.prog-eq { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.9rem 1.1rem; font-family:Georgia,serif; font-size:1.05rem; color:#3a2e1e;
+  margin:1rem 0; }
+.prog-eq .sub { display:block; font-size:0.85rem; color:#8a7a60; margin-top:0.4rem;
+  font-family:inherit; }
+.prog-note { font-size:0.85rem; color:#8a7a60; }
+.prog-link { font-size:0.85rem; margin:-0.8rem 0 1.2rem; }
+.prog-link a { color:#0e9488; }
+.ch-status { font-size:0.85rem; color:#5a3e1a; margin:-0.6rem 0 1.2rem; }
+.ch-status.done { color:#0e6b5f; background:#e3efe9; border:1px solid #b9d8cc;
+  border-radius:6px; padding:0.5rem 0.8rem; margin:0 0 1.2rem; }
+table.prog-table { font-size:0.85rem; margin:1rem 0; }
+.fg-bar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 1.5rem; padding: 0.6rem 0.9rem;
+  background: #e8e0d0; border-radius: 8px;
+  border: 1px solid #d4c8b0; font-size: 0.85rem;
+}
+.fg-btn {
+  background: none; border: 1px solid #d4c8b0; color: #3a2a1a;
+  padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+}
+.fg-btn:hover { border-color: #a08060; }
+.fg-btn.active { background: #a08060; color: #f4efe8; border-color: #a08060; }
+.fg-count { color: #a08060; margin-left: auto; }
+.tier { margin: 0 0 2rem; }
+.tier h2 {
+  font-weight: 400; font-size: 1.3rem; margin: 0 0 0.1rem;
+  padding-bottom: 0.35rem; border-bottom: 2px solid #d4c8b0;
+}
+.cat-card {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 0.7rem 0.9rem; margin: 0 0 0.5rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+  text-decoration: none; color: #3a2a1a; transition: all 0.2s;
+}
+.cat-card:hover { border-color: #a08060; background: #ded4c0; }
+.cat-card .cat-name { font-size: 1.05rem; }
+.cat-card .cat-count { margin-left: auto; color: #a08060; font-size: 0.8rem; white-space: nowrap; }
+.cat-card.done { opacity: 0.3; }
+.cat-card.fg-empty { display: none; }
+.tier-empty { color: #a08060; font-size: 0.8rem; margin: 0.4rem 0 0; }
+.concept-row {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 0.6rem 0.4rem; border-bottom: 1px solid #d4c8b0;
+  text-decoration: none; color: #3a2a1a;
+}
+.concept-row:hover { background: #ede5d6; }
+.concept-row .mark { width: 22px; text-align: center; color: #b8863b; flex: none; }
+.concept-row .mark.deep { color: #a08060; font-size: 0.7rem; }
+.concept-row.done .ctitle { opacity: 0.35; text-decoration: line-through; }
+.concept-row.fg-hidden, body.hide-done .concept-row.done,
+body.hide-done .cat-card.done { display: none; }
+.fg-hidden-note { color: #a08060; font-size: 0.8rem; margin: 0.6rem 0 0; }
+.books {
+  margin: 2rem 0 0; padding: 0.9rem 1.1rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+}
+.books h3 { font-weight: 400; font-size: 1rem; margin: 0 0 0.4rem; }
+.books ul { margin: 0; padding-left: 1.2rem; }
+.books li { font-size: 0.85rem; margin: 0.15rem 0; }
+.concept-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  color: #a08060; font-size: 0.8rem; margin: 0 0 1.2rem;
+}
+.concept-meta .star { color: #b8863b; }
+.concept-side {
+  margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d4c8b0;
+  color: #a08060; font-size: 0.85rem; line-height: 1.7;
+}
+.concept-side a { color: #3a2a1a; border-bottom: 1px dotted #a08060; text-decoration: none; }
+.concept-done {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1px solid #d4c8b0; border-radius: 4px;
+  padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+  color: #a08060; transition: all 0.2s; margin-top: 1.2rem;
+}
+.concept-done:hover { border-color: #4ade80; color: #4ade80; }
+.concept-done.on { border-color: #4ade80; background: #4ade80; color: #1a1008; }
+.back-link {
+  display: inline-block; margin-bottom: 1rem;
+  color: #a08060; text-decoration: none; font-size: 0.9rem;
+}
+.back-link:hover { color: #d4a574; }
+.vid-tab {
+  margin: 0 0 1.2rem; background: #e8e0d0; border: 1px solid #d4c8b0;
+  border-radius: 8px; overflow: hidden;
+}
+.vid-tab summary {
+  padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.85rem;
+  color: #3a2a1a; list-style: none; user-select: none;
+}
+.vid-tab summary::-webkit-details-marker { display: none; }
+.vid-tab summary::before {
+  content: '▶'; display: inline-block; margin-right: 0.5rem;
+  font-size: 0.7rem; transition: transform 0.2s;
+}
+.vid-tab[open] summary::before { transform: rotate(90deg); }
+.vid-tab .vid-status {
+  float: right; font-size: 0.75rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; margin-left: 0.5rem;
+}
+.vid-tab .vid-ok { background: #4ade8040; color: #2d6a4f; }
+.vid-tab .vid-err { background: #f8717140; color: #9b2c2c; }
+.vid-tab .vid-list {
+  padding: 0 0.9rem 0.7rem; margin: 0;
+  list-style: none; font-size: 0.8rem;
+}
+.vid-tab .vid-list li {
+  padding: 0.35rem 0; border-top: 1px solid #d4c8b0;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.vid-tab .vid-list .vid-date {
+  color: #a08060; white-space: nowrap; flex: none;
+}
+.vid-tab .vid-list .vid-concepts {
+  color: #a08060; white-space: nowrap; flex: none; font-size: 0.75rem;
+}
+.vid-tab .vid-none {
+  padding: 0.4rem 0.9rem 0.7rem; color: #a08060; font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none"
+ onclick="jumpToBookmark()">
+  <span class="bm-label" id="bmLabel"></span>
+  <button class="bm-clear"
+   onclick="event.stopPropagation();clearBookmark()">Clear</button>
+</div>
+<div class="bm-toast" id="bmToast"></div>
+<a class="back-link" href="../economics-fundamentals.html">&larr; Economics Fundamentals</a>
+
+<div class="concept-meta"><span>standard</span><span>Economics Fundamentals</span><span>added 2026-12-17</span></div>
+<h4 id="technology_price_deflation">Technology Price Deflation</h4>
+
+<p><strong>Technology price deflation</strong> is the long, steady fall in the price of technology products, measured for the same level of performance. A laptop that cost $1,500 a decade ago did far less than a $1,000 laptop does today. Each year the same money buys a faster processor, more memory and more storage, or the same capability costs less. Statisticians capture this with <strong>quality-adjusted price indexes</strong>. Those indexes compare like with like, so a faster machine at the same sticker price counts as a price drop. For most of the modern era, tech was the one big category of goods whose prices fell almost every year. That is unusual, because most things get more expensive over time.</p>
+
+<p>It matters because inflation is an average, and tech has been a quiet downward weight on that average. Rent, insurance, healthcare and food push the number up. Computers, phones, televisions and networking gear pushed it down. When the video says the computer equipment index is now at its highest level since 2009, it means a 17-year pattern of falling prices has ended. The presenter called it a "quiet discount running in the background of the whole economy" that has flipped into a surcharge. Central banks react to the overall number, so when a reliable source of disinflation goes away, they have to fight harder against everything else. Households feel that through borrowing costs, not through the price of the gadget.</p>
+
+<p>The mechanism behind the decline is worth knowing, because it explains why the decline can stop. Chipmakers keep shrinking transistors, so more of them fit on each piece of silicon. Each generation of manufacturing lowers the cost per unit of computing. Competition among producers passes those savings on to buyers. Mass production adds <strong>economies of scale</strong>, meaning each extra unit costs less to make as volume grows. Software and design improvements add more performance on top. Finally, supply normally expands to meet demand: factories are built, output rises, and prices stay under pressure. The whole cycle depends on supply keeping up with demand. If it stops doing that, the deflation engine stalls.</p>
+
+<p>Now apply that to the video. The Producer Price Index for November showed printed circuit assemblies, the loaded boards that go inside servers and network gear, up 31.2% in a single month. Electronic components rose 12.3% in the month and nearly 50% over the year. Computers and computer equipment rose 6.3% in the month and 29.4% from a year earlier. The cause is not a mystery. Amazon, Alphabet, Microsoft and Meta guided to more than $700 billion of capital spending this year, mostly for data centers. Oracle spent $30.8 billion in one quarter and plans $90 to $95 billion this fiscal year. When the biggest buyers all order the same parts at once, supply cannot expand fast enough, and prices rise instead of fall.</p>
+
+<blockquote>"It was a quiet discount running in the background of the whole economy, pulling the average down while rent and insurance pulled it up. That discount just flipped into a surcharge."</blockquote>
+
+<p>This is the heart of the story. Deflation in technology was never a law of nature. It was the result of supply racing ahead of demand. The presenter, who worked inside AT&T and Lucent during the last great technology buildout, makes a related point: when an entire industry orders the same equipment at the same time, the bill does not stay inside the industry. Prices for scarce parts rise, and that cost spreads outward to anyone else who buys electronics, such as car makers, appliance makers and ordinary consumers. A company that faces higher parts costs has two options. It can absorb the cost and accept thinner profit margins, or it can pass the cost along to customers. Neither option is free, and both feed into inflation figures.</p>
+
+<p>Traders and investors use this concept in several ways. First, they watch the pieces of the inflation data that the Fed actually targets. Food and energy are stripped out because they swing too much, which leaves <strong>core inflation</strong>. Tech goods are not removed, so a surge in them goes straight into core. In the video, core wholesale prices rose 0.4% in November against an expected 0.2%, and core goods prices had risen 41 months in a row, up about 5.5% from a year earlier. Second, investors read the price spike as a sign of demand strength for chipmakers, memory suppliers and equipment makers, which gain pricing power. Third, they watch rate expectations: after the report, the CME FedWatch tool showed roughly an 85% chance of another hike in January.</p>
+
+<p>There are several gotchas. The first is that a <strong>wholesale price is not a store price</strong>. A 31.2% jump in circuit boards is paid by the data-center builders, not directly by you, and the video itself admits that Bloomberg's read on spillover into other categories is mixed. The second is that these line items are narrow and volatile, so one month can overstate a trend. The third is the confusion between deflation of a product and deflation of the economy. Falling tech prices are benign, because they reflect progress. Broad deflation, where all prices and wages fall, is a very different and often harmful thing. The fourth is quality adjustment: the statistical agencies' methods are debated, and a price index is an estimate, not a sticker price.</p>
+
+<p>The trend can also fail in more lasting ways. The tech discount depends on cheap, abundant supply, so a shortage, a factory outage, a trade restriction or a geopolitical shock can reverse it quickly. A buildout that is too big can also end badly. If companies overbuild, demand falls and prices crash, which is the pattern after the dot-com bust, when surplus telecom equipment sold for pennies. And there is a policy trap. The Fed's main tool is making money more expensive, and that works on borrowers who respond to rates. The video makes the point that a company in an arms race does not cancel its server orders because rates rose a quarter of a point. Oracle reaffirmed its whole spending plan five days after the Fed hiked.</p>
+
+<p>The video's image for this is an apartment building with one thermostat: a tenant on the top floor runs a pizza oven around the clock, the landlord turns down the heat for everybody, and the top floor never notices while everyone else reaches for a sweater. Households are the other floors. The prime rate sat at 7.25% after the hikes, and the average 30-year mortgage was 7.23% against 6.22% a year before, roughly $200 more a month on a $300,000 loan. Gasoline fell 15.6% at wholesale, but the rate that governs your credit card and mortgage did not fall with it. The inflation the Fed is fighting had moved into server parts, bought by buyers who barely feel rate hikes.</p>
+
+<p>This concept connects to several others. It ties to <strong>core versus headline inflation</strong>, since the point of the story is that the Fed watches the measure that excludes gas. It ties to the <strong>producer price index</strong>, which tends to show cost pressure before it reaches consumers. It links to <strong>capital expenditure cycles</strong> and to the <strong>transmission of monetary policy</strong>, which depends on how sensitive each part of the economy is to interest rates. For a practical check, watch for what the presenter named: a builder saying parts cost too much and trimming an order. That, not cheaper gas, is what would start to ease the pressure. Also keep in mind that if the new hardware makes businesses more productive, costs could eventually fall somewhere else, though that benefit does not appear in any data we have today.</p>
+<div class="concept-side">Related in this category: <a href="vertical_integration.html">Vertical Integration</a>, <a href="shrinkflation.html">Shrinkflation</a>, <a href="budget_deficit.html">Government Budget Deficit</a>, <a href="demand_pull_inflation.html">Demand-Pull Inflation</a>, <a href="imported_inflation.html">Imported Inflation</a>, <a href="disinflation_vs_deflation.html">Disinflation vs. Deflation</a></div>
+<button class="concept-done" data-slug="technology_price_deflation" onclick="toggleDone('technology_price_deflation')">&#x2713; Mark complete</button>
+<script>var BM_KEY = 'fg_c_technology_price_deflation';</script>
+<script src="../../book.js"></script>
+<script src="../fg.js"></script>
+</body>
+</html>
