@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4efe8">
+<title>Customer Prepayment Deposits (Contract Liabilities) - Finance Guide</title>
+<link rel="stylesheet" href="../../book.css">
+<style>
+.prog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px; margin:1rem 0 1.5rem; }
+.prog-stat { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.7rem 0.9rem; }
+.prog-stat .n { display:block; font-size:1.5rem; color:#5a3e1a; line-height:1.1; }
+.prog-stat .l { display:block; font-size:0.75rem; color:#8a7a60; margin-top:0.2rem; }
+.prog-chart { position:relative; margin:0.5rem 0 0.4rem; }
+.prog-chart svg { width:100%; height:auto; display:block; overflow:visible; }
+.prog-chart .grid { stroke:#ddd3c0; stroke-width:1; }
+.prog-chart .axis { stroke:#c8bca4; stroke-width:1; }
+.prog-chart .tick { fill:#8a7a60; font-size:11px; }
+.prog-chart .ylab { fill:#8a7a60; font-size:11px; }
+.prog-chart .actual { fill:none; stroke:#9a5a22; stroke-width:2; stroke-linejoin:round; }
+.prog-chart .actual-dot { fill:#9a5a22; stroke:#f4efe8; stroke-width:2; }
+.prog-chart .model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .ceiling { stroke:#8a7a60; stroke-width:1; stroke-dasharray:2 4; }
+.prog-chart .here { stroke:#9a5a22; stroke-width:1; stroke-dasharray:2 3; opacity:0.6; }
+.prog-chart .dlabel { font-size:11px; fill:#3a2e1e; }
+.prog-chart .bar { fill:#9a5a22; opacity:0.75; }
+.prog-chart .bar.spike { fill:#6b3410; opacity:1; }
+.prog-legend .lg-spike::before { border-color:#6b3410; border-top-width:6px; }
+.prog-spikes { font-size:0.88rem; color:#5a3e1a; margin:-0.8rem 0 1.5rem; }
+.prog-chart .bar-model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .hit { fill:transparent; cursor:crosshair; }
+.prog-tip { position:absolute; pointer-events:none; display:none;
+  background:#3a2e1e; color:#f4efe8; font-size:12px; line-height:1.4;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; }
+.prog-legend { display:flex; gap:1.2rem; font-size:0.8rem; color:#5a3e1a;
+  margin:0 0 1.5rem; flex-wrap:wrap; }
+.prog-legend span::before { content:""; display:inline-block; width:18px; height:0;
+  border-top:2px solid; margin-right:6px; vertical-align:middle; }
+.prog-legend .lg-actual::before { border-color:#9a5a22; }
+.prog-legend .lg-model::before { border-color:#0e9488; border-top-style:dashed; }
+.prog-legend .lg-ceiling::before { border-color:#8a7a60; border-top-style:dotted; }
+.prog-eq { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.9rem 1.1rem; font-family:Georgia,serif; font-size:1.05rem; color:#3a2e1e;
+  margin:1rem 0; }
+.prog-eq .sub { display:block; font-size:0.85rem; color:#8a7a60; margin-top:0.4rem;
+  font-family:inherit; }
+.prog-note { font-size:0.85rem; color:#8a7a60; }
+.prog-link { font-size:0.85rem; margin:-0.8rem 0 1.2rem; }
+.prog-link a { color:#0e9488; }
+.ch-status { font-size:0.85rem; color:#5a3e1a; margin:-0.6rem 0 1.2rem; }
+.ch-status.done { color:#0e6b5f; background:#e3efe9; border:1px solid #b9d8cc;
+  border-radius:6px; padding:0.5rem 0.8rem; margin:0 0 1.2rem; }
+table.prog-table { font-size:0.85rem; margin:1rem 0; }
+.fg-bar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 1.5rem; padding: 0.6rem 0.9rem;
+  background: #e8e0d0; border-radius: 8px;
+  border: 1px solid #d4c8b0; font-size: 0.85rem;
+}
+.fg-btn {
+  background: none; border: 1px solid #d4c8b0; color: #3a2a1a;
+  padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+}
+.fg-btn:hover { border-color: #a08060; }
+.fg-btn.active { background: #a08060; color: #f4efe8; border-color: #a08060; }
+.fg-count { color: #a08060; margin-left: auto; }
+.tier { margin: 0 0 2rem; }
+.tier h2 {
+  font-weight: 400; font-size: 1.3rem; margin: 0 0 0.1rem;
+  padding-bottom: 0.35rem; border-bottom: 2px solid #d4c8b0;
+}
+.cat-card {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 0.7rem 0.9rem; margin: 0 0 0.5rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+  text-decoration: none; color: #3a2a1a; transition: all 0.2s;
+}
+.cat-card:hover { border-color: #a08060; background: #ded4c0; }
+.cat-card .cat-name { font-size: 1.05rem; }
+.cat-card .cat-count { margin-left: auto; color: #a08060; font-size: 0.8rem; white-space: nowrap; }
+.cat-card.done { opacity: 0.3; }
+.cat-card.fg-empty { display: none; }
+.tier-empty { color: #a08060; font-size: 0.8rem; margin: 0.4rem 0 0; }
+.concept-row {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 0.6rem 0.4rem; border-bottom: 1px solid #d4c8b0;
+  text-decoration: none; color: #3a2a1a;
+}
+.concept-row:hover { background: #ede5d6; }
+.concept-row .mark { width: 22px; text-align: center; color: #b8863b; flex: none; }
+.concept-row .mark.deep { color: #a08060; font-size: 0.7rem; }
+.concept-row.done .ctitle { opacity: 0.35; text-decoration: line-through; }
+.concept-row.fg-hidden, body.hide-done .concept-row.done,
+body.hide-done .cat-card.done { display: none; }
+.fg-hidden-note { color: #a08060; font-size: 0.8rem; margin: 0.6rem 0 0; }
+.books {
+  margin: 2rem 0 0; padding: 0.9rem 1.1rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+}
+.books h3 { font-weight: 400; font-size: 1rem; margin: 0 0 0.4rem; }
+.books ul { margin: 0; padding-left: 1.2rem; }
+.books li { font-size: 0.85rem; margin: 0.15rem 0; }
+.concept-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  color: #a08060; font-size: 0.8rem; margin: 0 0 1.2rem;
+}
+.concept-meta .star { color: #b8863b; }
+.concept-side {
+  margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d4c8b0;
+  color: #a08060; font-size: 0.85rem; line-height: 1.7;
+}
+.concept-side a { color: #3a2a1a; border-bottom: 1px dotted #a08060; text-decoration: none; }
+.concept-done {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1px solid #d4c8b0; border-radius: 4px;
+  padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+  color: #a08060; transition: all 0.2s; margin-top: 1.2rem;
+}
+.concept-done:hover { border-color: #4ade80; color: #4ade80; }
+.concept-done.on { border-color: #4ade80; background: #4ade80; color: #1a1008; }
+.back-link {
+  display: inline-block; margin-bottom: 1rem;
+  color: #a08060; text-decoration: none; font-size: 0.9rem;
+}
+.back-link:hover { color: #d4a574; }
+.vid-tab {
+  margin: 0 0 1.2rem; background: #e8e0d0; border: 1px solid #d4c8b0;
+  border-radius: 8px; overflow: hidden;
+}
+.vid-tab summary {
+  padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.85rem;
+  color: #3a2a1a; list-style: none; user-select: none;
+}
+.vid-tab summary::-webkit-details-marker { display: none; }
+.vid-tab summary::before {
+  content: '▶'; display: inline-block; margin-right: 0.5rem;
+  font-size: 0.7rem; transition: transform 0.2s;
+}
+.vid-tab[open] summary::before { transform: rotate(90deg); }
+.vid-tab .vid-status {
+  float: right; font-size: 0.75rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; margin-left: 0.5rem;
+}
+.vid-tab .vid-ok { background: #4ade8040; color: #2d6a4f; }
+.vid-tab .vid-err { background: #f8717140; color: #9b2c2c; }
+.vid-tab .vid-list {
+  padding: 0 0.9rem 0.7rem; margin: 0;
+  list-style: none; font-size: 0.8rem;
+}
+.vid-tab .vid-list li {
+  padding: 0.35rem 0; border-top: 1px solid #d4c8b0;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.vid-tab .vid-list .vid-date {
+  color: #a08060; white-space: nowrap; flex: none;
+}
+.vid-tab .vid-list .vid-concepts {
+  color: #a08060; white-space: nowrap; flex: none; font-size: 0.75rem;
+}
+.vid-tab .vid-none {
+  padding: 0.4rem 0.9rem 0.7rem; color: #a08060; font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none"
+ onclick="jumpToBookmark()">
+  <span class="bm-label" id="bmLabel"></span>
+  <button class="bm-clear"
+   onclick="event.stopPropagation();clearBookmark()">Clear</button>
+</div>
+<div class="bm-toast" id="bmToast"></div>
+<a class="back-link" href="../accounting-financial-statements.html">&larr; Accounting &amp; Financial Statements</a>
+
+<div class="concept-meta"><span>deep cut</span><span>Accounting &amp; Financial Statements</span><span>added 2026-12-19</span></div>
+<h4 id="customer_prepayment_deposits">Customer Prepayment Deposits (Contract Liabilities)</h4>
+
+<p>A <strong>customer prepayment deposit</strong> is cash a customer hands over before the seller has delivered anything. Accountants don't count that cash as revenue yet, because the seller hasn't earned it. Instead it goes on the balance sheet as a <strong>contract liability</strong>, sometimes called deferred revenue or a customer advance. The word "liability" can mislead you. It doesn't mean the company is in trouble or owes a bank. It means the company owes the customer a product or service. The debt is paid in chips, software access, or airplane seats, not in dollars. Think of a gift card: the store has your money, but it hasn't earned it until you actually buy something.</p>
+
+<p>This matters because deposits are one of the clearest signals of how customers feel about supply. A buyer who pays years ahead is saying that being able to buy later is worth more than keeping the cash now. That is a vote of confidence in the seller, and it can also reveal fear of scarcity. Deposits also change how a company funds itself. If customers pay for factories before they are built, the seller needs less debt and fewer new shares. In a boom, that lowers the cost of growing. It also shapes how investors read cash flow, because a big deposit can make a company look richer in cash than it is in earnings.</p>
+
+<p>Mechanically, it works in a few steps. First, buyer and seller sign a long-term supply agreement. Second, the buyer wires cash up front. The seller records two things at once: cash goes up on the asset side, and a contract liability goes up on the liability side. Revenue stays at zero. Third, as the seller ships product over the following quarters, it shrinks the liability and books revenue, usually by crediting part of the deposit against each invoice. Fourth, if the agreement ends without delivery, the seller owes the money back, in whole or in part, depending on the contract. So the deposit is a promise to deliver, written as a number.</p>
+
+<p>Micron's filing shows the whole thing at scale. In the quarter that ended in early December, customers handed over <strong>$13.7 billion</strong> in deposits tied to long-term supply agreements. It appears on the cash flow statement as "proceeds from customer contract liability deposits." A year earlier that line was blank. Management says customers have made about <strong>$41 billion</strong> of financial commitments, mostly cash deposits, across <strong>29 long-term agreements</strong>. The comparison the video drew is the striking part. Micron spent $11.7 billion that quarter building and equipping factories, so the deposits covered the whole construction bill and then some. In effect, the customers paid for the new fabs.</p>
+
+<blockquote>"Nobody wires cash years ahead unless they are afraid of being left without supply."</blockquote>
+
+<p>Where the line sits on the cash flow statement is its own lesson. Micron reported <strong>$36.5 billion of free cash flow</strong>, and the $13.7 billion is not in it. Free cash flow is usually operating cash flow minus capital spending. The deposits were booked in the <strong>financing section</strong>, the same area where bank loans and stock sales go. That is a conservative choice, because the cash isn't treated as earned profit. But it means you can't find the deposits by looking at the headline figure. Investors who only check free cash flow miss the number entirely. Anyone who wants to know whether customers are still prepaying has to read down into the financing activities.</p>
+
+<p>Investors use deposits in several ways. A rising deposit line, quarter after quarter, says demand is outrunning supply and buyers are locking in access. A shrinking line says buyers are less afraid, and the video called it the signal to watch: "if that line shrinks, somebody stopped being afraid." Deposits also add to <strong>backlog and visibility</strong>. Micron said customers are under contract for roughly $172 billion of future purchases and that about 80% of this fiscal year's output is committed. Analysts use that to judge how much of the next few years of revenue is already spoken for. Finally, deposits fund capacity. If customers pay for the factories, the company can add supply without leaning on its balance sheet.</p>
+
+<p>There are gotchas. First, a deposit is not revenue and not profit. It is cash that arrives early, so it flatters liquidity without changing earnings. Second, it isn't free money. The company must deliver, and in a downturn that obligation can get expensive. Third, the direction of cash matters. In 2000, Lucent lent billions to its own customers so they could keep buying its equipment, which made demand look stronger than it was. Micron's case is the mirror image: the buyers finance the seller. The video was careful to say these deposits are a sign of strength. Still, a deposit shows that demand exists today, not that it will last. Also, not every contract is equally binding, so the fine print on refunds and cancellation matters.</p>
+
+<p>So what happens when it breaks? Suppose prices fall and customers hold deposits at old, expensive contract prices. They may want to renegotiate, cancel, or take less volume. The seller might then have to refund cash, which reverses the flattering cash balance. If the company has already spent the money on factories, the refund has to come from somewhere else, such as debt or cash on hand. A liability can also turn into a lawsuit if the company can't deliver because of yield problems, equipment delays, or a plant that opens late. And if deposits stop growing, the market can read that as a peak signal. Micron's own history makes the point: in 2018 the stock fell roughly half before profits had even started to decline.</p>
+
+<p>Deposits connect to several other ideas. They link to <strong>free cash flow</strong>, since the line sits outside it, and to <strong>financing versus operating cash flow</strong>, which tells you how to read where cash came from. They tie into <strong>cyclical peaks</strong>, because memory stocks tend to fall when profit growth stalls, not when profits actually drop. They connect to <strong>gross margin</strong>: Micron's 87% flat margin worried investors even as deposits piled up. And they relate to <strong>vendor financing</strong>, the opposite arrangement, where a seller funds its buyers. When you talk about Micron in a conversation, the point to make is that the $13.7 billion shows strong demand and also depends on that demand lasting. It is a promise to deliver, so it only helps the company while the shortage continues.</p>
+<div class="concept-side">Related in this category: <a href="earnings_quality.html">Earnings Quality</a>, <a href="gross_margin.html">Gross Margin</a>, <a href="free_cash_flow.html">Free Cash Flow (FCF)</a>, <a href="held_to_maturity_accounting.html">Held-to-Maturity (HTM) Securities Accounting</a>, <a href="mark_to_model_valuation.html">Mark-to-Model Valuation (Private Asset Fair Value)</a>, <a href="capital_expenditure.html">Capital Expenditure (CapEx)</a></div>
+<button class="concept-done" data-slug="customer_prepayment_deposits" onclick="toggleDone('customer_prepayment_deposits')">&#x2713; Mark complete</button>
+<script>var BM_KEY = 'fg_c_customer_prepayment_deposits';</script>
+<script src="../../book.js"></script>
+<script src="../fg.js"></script>
+</body>
+</html>
