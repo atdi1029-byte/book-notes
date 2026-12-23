@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4efe8">
+<title>Debt Held by the Public vs. Intragovernmental Debt - Finance Guide</title>
+<link rel="stylesheet" href="../../book.css">
+<style>
+.prog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px; margin:1rem 0 1.5rem; }
+.prog-stat { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.7rem 0.9rem; }
+.prog-stat .n { display:block; font-size:1.5rem; color:#5a3e1a; line-height:1.1; }
+.prog-stat .l { display:block; font-size:0.75rem; color:#8a7a60; margin-top:0.2rem; }
+.prog-chart { position:relative; margin:0.5rem 0 0.4rem; }
+.prog-chart svg { width:100%; height:auto; display:block; overflow:visible; }
+.prog-chart .grid { stroke:#ddd3c0; stroke-width:1; }
+.prog-chart .axis { stroke:#c8bca4; stroke-width:1; }
+.prog-chart .tick { fill:#8a7a60; font-size:11px; }
+.prog-chart .ylab { fill:#8a7a60; font-size:11px; }
+.prog-chart .actual { fill:none; stroke:#9a5a22; stroke-width:2; stroke-linejoin:round; }
+.prog-chart .actual-dot { fill:#9a5a22; stroke:#f4efe8; stroke-width:2; }
+.prog-chart .model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .ceiling { stroke:#8a7a60; stroke-width:1; stroke-dasharray:2 4; }
+.prog-chart .here { stroke:#9a5a22; stroke-width:1; stroke-dasharray:2 3; opacity:0.6; }
+.prog-chart .dlabel { font-size:11px; fill:#3a2e1e; }
+.prog-chart .bar { fill:#9a5a22; opacity:0.75; }
+.prog-chart .bar.spike { fill:#6b3410; opacity:1; }
+.prog-legend .lg-spike::before { border-color:#6b3410; border-top-width:6px; }
+.prog-spikes { font-size:0.88rem; color:#5a3e1a; margin:-0.8rem 0 1.5rem; }
+.prog-chart .bar-model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .hit { fill:transparent; cursor:crosshair; }
+.prog-tip { position:absolute; pointer-events:none; display:none;
+  background:#3a2e1e; color:#f4efe8; font-size:12px; line-height:1.4;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; }
+.prog-legend { display:flex; gap:1.2rem; font-size:0.8rem; color:#5a3e1a;
+  margin:0 0 1.5rem; flex-wrap:wrap; }
+.prog-legend span::before { content:""; display:inline-block; width:18px; height:0;
+  border-top:2px solid; margin-right:6px; vertical-align:middle; }
+.prog-legend .lg-actual::before { border-color:#9a5a22; }
+.prog-legend .lg-model::before { border-color:#0e9488; border-top-style:dashed; }
+.prog-legend .lg-ceiling::before { border-color:#8a7a60; border-top-style:dotted; }
+.prog-eq { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.9rem 1.1rem; font-family:Georgia,serif; font-size:1.05rem; color:#3a2e1e;
+  margin:1rem 0; }
+.prog-eq .sub { display:block; font-size:0.85rem; color:#8a7a60; margin-top:0.4rem;
+  font-family:inherit; }
+.prog-note { font-size:0.85rem; color:#8a7a60; }
+.prog-link { font-size:0.85rem; margin:-0.8rem 0 1.2rem; }
+.prog-link a { color:#0e9488; }
+.ch-status { font-size:0.85rem; color:#5a3e1a; margin:-0.6rem 0 1.2rem; }
+.ch-status.done { color:#0e6b5f; background:#e3efe9; border:1px solid #b9d8cc;
+  border-radius:6px; padding:0.5rem 0.8rem; margin:0 0 1.2rem; }
+table.prog-table { font-size:0.85rem; margin:1rem 0; }
+.fg-bar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 1.5rem; padding: 0.6rem 0.9rem;
+  background: #e8e0d0; border-radius: 8px;
+  border: 1px solid #d4c8b0; font-size: 0.85rem;
+}
+.fg-btn {
+  background: none; border: 1px solid #d4c8b0; color: #3a2a1a;
+  padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+}
+.fg-btn:hover { border-color: #a08060; }
+.fg-btn.active { background: #a08060; color: #f4efe8; border-color: #a08060; }
+.fg-count { color: #a08060; margin-left: auto; }
+.tier { margin: 0 0 2rem; }
+.tier h2 {
+  font-weight: 400; font-size: 1.3rem; margin: 0 0 0.1rem;
+  padding-bottom: 0.35rem; border-bottom: 2px solid #d4c8b0;
+}
+.cat-card {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 0.7rem 0.9rem; margin: 0 0 0.5rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+  text-decoration: none; color: #3a2a1a; transition: all 0.2s;
+}
+.cat-card:hover { border-color: #a08060; background: #ded4c0; }
+.cat-card .cat-name { font-size: 1.05rem; }
+.cat-card .cat-count { margin-left: auto; color: #a08060; font-size: 0.8rem; white-space: nowrap; }
+.cat-card.done { opacity: 0.3; }
+.cat-card.fg-empty { display: none; }
+.tier-empty { color: #a08060; font-size: 0.8rem; margin: 0.4rem 0 0; }
+.concept-row {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 0.6rem 0.4rem; border-bottom: 1px solid #d4c8b0;
+  text-decoration: none; color: #3a2a1a;
+}
+.concept-row:hover { background: #ede5d6; }
+.concept-row .mark { width: 22px; text-align: center; color: #b8863b; flex: none; }
+.concept-row .mark.deep { color: #a08060; font-size: 0.7rem; }
+.concept-row.done .ctitle { opacity: 0.35; text-decoration: line-through; }
+.concept-row.fg-hidden, body.hide-done .concept-row.done,
+body.hide-done .cat-card.done { display: none; }
+.fg-hidden-note { color: #a08060; font-size: 0.8rem; margin: 0.6rem 0 0; }
+.books {
+  margin: 2rem 0 0; padding: 0.9rem 1.1rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+}
+.books h3 { font-weight: 400; font-size: 1rem; margin: 0 0 0.4rem; }
+.books ul { margin: 0; padding-left: 1.2rem; }
+.books li { font-size: 0.85rem; margin: 0.15rem 0; }
+.concept-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  color: #a08060; font-size: 0.8rem; margin: 0 0 1.2rem;
+}
+.concept-meta .star { color: #b8863b; }
+.concept-side {
+  margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d4c8b0;
+  color: #a08060; font-size: 0.85rem; line-height: 1.7;
+}
+.concept-side a { color: #3a2a1a; border-bottom: 1px dotted #a08060; text-decoration: none; }
+.concept-done {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1px solid #d4c8b0; border-radius: 4px;
+  padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+  color: #a08060; transition: all 0.2s; margin-top: 1.2rem;
+}
+.concept-done:hover { border-color: #4ade80; color: #4ade80; }
+.concept-done.on { border-color: #4ade80; background: #4ade80; color: #1a1008; }
+.back-link {
+  display: inline-block; margin-bottom: 1rem;
+  color: #a08060; text-decoration: none; font-size: 0.9rem;
+}
+.back-link:hover { color: #d4a574; }
+.vid-tab {
+  margin: 0 0 1.2rem; background: #e8e0d0; border: 1px solid #d4c8b0;
+  border-radius: 8px; overflow: hidden;
+}
+.vid-tab summary {
+  padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.85rem;
+  color: #3a2a1a; list-style: none; user-select: none;
+}
+.vid-tab summary::-webkit-details-marker { display: none; }
+.vid-tab summary::before {
+  content: '▶'; display: inline-block; margin-right: 0.5rem;
+  font-size: 0.7rem; transition: transform 0.2s;
+}
+.vid-tab[open] summary::before { transform: rotate(90deg); }
+.vid-tab .vid-status {
+  float: right; font-size: 0.75rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; margin-left: 0.5rem;
+}
+.vid-tab .vid-ok { background: #4ade8040; color: #2d6a4f; }
+.vid-tab .vid-err { background: #f8717140; color: #9b2c2c; }
+.vid-tab .vid-list {
+  padding: 0 0.9rem 0.7rem; margin: 0;
+  list-style: none; font-size: 0.8rem;
+}
+.vid-tab .vid-list li {
+  padding: 0.35rem 0; border-top: 1px solid #d4c8b0;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.vid-tab .vid-list .vid-date {
+  color: #a08060; white-space: nowrap; flex: none;
+}
+.vid-tab .vid-list .vid-concepts {
+  color: #a08060; white-space: nowrap; flex: none; font-size: 0.75rem;
+}
+.vid-tab .vid-none {
+  padding: 0.4rem 0.9rem 0.7rem; color: #a08060; font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none"
+ onclick="jumpToBookmark()">
+  <span class="bm-label" id="bmLabel"></span>
+  <button class="bm-clear"
+   onclick="event.stopPropagation();clearBookmark()">Clear</button>
+</div>
+<div class="bm-toast" id="bmToast"></div>
+<a class="back-link" href="../economics-fundamentals.html">&larr; Economics Fundamentals</a>
+
+<div class="concept-meta"><span>standard</span><span>Economics Fundamentals</span><span>added 2026-12-23</span></div>
+<h4 id="debt_held_by_public">Debt Held by the Public vs. Intragovernmental Debt</h4>
+
+<p>The national debt is really two piles added together. <strong>Debt held by the public</strong> is what the U.S. Treasury owes to anyone outside the federal government's own accounts: individuals, banks, money market funds, pension funds, insurers, state and local governments, foreign investors and the Federal Reserve. <strong>Intragovernmental debt</strong> is what the Treasury owes to other parts of the federal government, mainly trust funds such as those for Social Security, Medicare and military and civil service retirement. Added together they make <strong>gross debt</strong>, the big figure in the headlines. The video puts that at about $41 trillion. Roughly speaking, something over $30 trillion is held by the public and most of the remainder is intragovernmental.</p>
+
+<p>Think of a family. If you borrow $20,000 from a bank, you owe an outsider who expects to be paid and can refuse to lend again. If you take $5,000 from the jar marked "college fund" and leave an IOU, the promise is real, but the household as a whole has not borrowed from anyone. Intragovernmental debt is the IOU in the jar. It records that one arm of government collected money, the Treasury spent it, and the Treasury must give it back later. Debt held by the public is the bank loan. It has passed, or can pass, through a market where lenders set the price, and that is why economists and investors watch it most closely.</p>
+
+<p>Here is how the internal pile gets built. For many years Social Security collected more in payroll taxes than it paid in benefits. By law, the surplus was invested in special Treasury securities that cannot be traded. The Treasury took the cash and used it for general spending, which meant it needed to borrow less from outside. The trust fund received securities that earn interest, and that interest is mostly credited as still more securities, with no outside investor involved. When the program needs money for benefits, it redeems them. The Treasury must then find the cash through taxes or through new borrowing from the public. An internal promise turns into a market loan.</p>
+
+<p>The distinction explains why the government reports two interest bills. <strong>Gross interest</strong> counts interest on all the debt, including what is credited to the trust funds. <strong>Net interest</strong> removes those internal payments, since the government is both paying and receiving them, and also subtracts certain other interest income. In fiscal 2026, the video reports, gross interest was $1.36 trillion and net interest was $1.05 trillion, a gap of about $310 billion. Net is the better measure of what servicing the debt costs the government as a whole. It crossed $1 trillion for the first time that year, almost $3 billion a day, and more than the country spends on national defense.</p>
+
+<p>Those two numbers let you test a political claim in seconds. A Truth Social graphic said that cutting interest rates by three points would make the country $2 trillion a year, or $20 trillion over ten years. The video's answer was to set that next to the actual bill:</p>
+
+<blockquote>"You can't save $2 trillion a year on a bill that is half that size."</blockquote>
+
+<p>Even using the larger gross figure of $1.36 trillion, the claim fails. You would have to erase the whole interest bill and then have investors pay Washington for the privilege of lending to it. And gross is the generous comparison, because part of it is money the government pays to itself. Savings there would not improve the government's overall position.</p>
+
+<p>The split also matters for working out how fast a rate change reaches the budget. Most Treasury debt carries a fixed rate until it matures, so lower rates help only when old debt is refinanced, a process called <strong>repricing</strong> or rolling over. According to the video, about a third of publicly held debt, a little over $10 trillion, matures within 12 months. Suppose all of it refinanced three points cheaper. The saving would be about $300 billion a year, roughly 15% of the promised $2 trillion. That generous estimate also assumes that every maturing security, including notes issued at longer terms, rolls into a rate three full points lower, which the Federal Reserve alone cannot guarantee.</p>
+
+<p>The video also ran an extreme case: reprice all $41 trillion three points lower overnight, and you save about $1.2 trillion a year. That is still about $800 billion short. Notice that this case is even more generous than it sounds. The $41 trillion includes the intragovernmental pile. If the trust funds earned less, the Treasury would pay less interest, but the trust funds would receive exactly that much less. For the government as a whole, it is moving money from one pocket to another. Worse, programs such as Social Security would have less income and could run through their reserves sooner. The savings that count are the ones on debt held by outsiders.</p>
+
+<p>Investors focus on debt held by the public because it is the supply that markets must absorb. A common yardstick is <strong>debt-to-GDP</strong>, public debt divided by the size of the economy, which in the United States is now around 100%. Bond traders also watch how much must be refinanced soon and how large the new deficit is. The video notes more than $10 trillion rolling over in the next year, with a deficit of about $2 trillion on top. More supply can mean buyers demand higher yields, especially on long bonds. That extra compensation for holding long-term debt is the <strong>term premium</strong>, which feeds into the 10-year yield and, through it, mortgage rates.</p>
+
+<p>One common mistake is to assume "held by the public" means held by ordinary people, or by private investors only. The Federal Reserve's holdings, several trillion dollars, count as public debt even though the Fed is part of the broader government and normally sends its profits to the Treasury. Another mistake is to dismiss intragovernmental debt as fake. The securities are legal obligations of the United States, and they count toward the debt ceiling. A third is to think the internal pile captures everything promised to future retirees. It does not. It reflects past surpluses plus interest, while the benefits scheduled for coming decades are far larger than the trust fund balances.</p>
+
+<p>The line between the two piles starts to matter sharply when trust funds run down. Social Security's retirement fund is projected to exhaust its reserves in the early 2030s. Until then, each security it redeems is typically replaced by borrowing from the public, so intragovernmental debt falls, public debt rises, and the total may barely move. The market nevertheless has more bonds to absorb. After the reserves are gone, current law lets the program pay only what its incoming revenue covers, which means automatic benefit cuts unless Congress acts. A headline showing stable gross debt could therefore hide a growing demand on outside lenders. Always check which figure someone is quoting.</p>
+
+<p>Outside lenders are also where the pressure shows up if confidence slips. A trust fund cannot sell its special securities in a panic or demand a higher yield out of fear of inflation. Public buyers can. The video reports an average rate of 3.53% on government debt, while the 30-year Treasury yields 5.4%. Old, cheaper bonds that mature and get replaced at today's long-term rates raise the bill even if nothing else changes. If lenders come to believe the Fed is being pushed into cutting while inflation remains above its 2% target, long-term yields could climb further. A rate cut meant to shrink the interest bill would then work against itself.</p>
+
+<p>So when you hear a debt figure, ask three questions. Is it gross debt or debt held by the public? Is the interest figure gross or net? And how much of the debt actually reprices in the period being discussed? These connect directly to the <strong>yield curve</strong>, which shows rates at different maturities, and to <strong>refinancing risk</strong>, the danger of having to replace maturing debt at higher rates. The Fed sets an overnight rate. Treasury bills tend to follow it closely, but the cost of longer borrowing is set by people deciding what return they need to lend for years. Knowing which debt those people hold, and when it comes due, turns a slogan into arithmetic you can check.</p>
+<div class="concept-side">Related in this category: <a href="vertical_integration.html">Vertical Integration</a>, <a href="shrinkflation.html">Shrinkflation</a>, <a href="budget_deficit.html">Government Budget Deficit</a>, <a href="demand_pull_inflation.html">Demand-Pull Inflation</a>, <a href="imported_inflation.html">Imported Inflation</a>, <a href="disinflation_vs_deflation.html">Disinflation vs. Deflation</a></div>
+<button class="concept-done" data-slug="debt_held_by_public" onclick="toggleDone('debt_held_by_public')">&#x2713; Mark complete</button>
+<script>var BM_KEY = 'fg_c_debt_held_by_public';</script>
+<script src="../../book.js"></script>
+<script src="../fg.js"></script>
+</body>
+</html>
