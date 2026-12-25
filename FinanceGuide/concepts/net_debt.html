@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4efe8">
+<title>Net Debt (Net Cash Position) - Finance Guide</title>
+<link rel="stylesheet" href="../../book.css">
+<style>
+.prog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px; margin:1rem 0 1.5rem; }
+.prog-stat { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.7rem 0.9rem; }
+.prog-stat .n { display:block; font-size:1.5rem; color:#5a3e1a; line-height:1.1; }
+.prog-stat .l { display:block; font-size:0.75rem; color:#8a7a60; margin-top:0.2rem; }
+.prog-chart { position:relative; margin:0.5rem 0 0.4rem; }
+.prog-chart svg { width:100%; height:auto; display:block; overflow:visible; }
+.prog-chart .grid { stroke:#ddd3c0; stroke-width:1; }
+.prog-chart .axis { stroke:#c8bca4; stroke-width:1; }
+.prog-chart .tick { fill:#8a7a60; font-size:11px; }
+.prog-chart .ylab { fill:#8a7a60; font-size:11px; }
+.prog-chart .actual { fill:none; stroke:#9a5a22; stroke-width:2; stroke-linejoin:round; }
+.prog-chart .actual-dot { fill:#9a5a22; stroke:#f4efe8; stroke-width:2; }
+.prog-chart .model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .ceiling { stroke:#8a7a60; stroke-width:1; stroke-dasharray:2 4; }
+.prog-chart .here { stroke:#9a5a22; stroke-width:1; stroke-dasharray:2 3; opacity:0.6; }
+.prog-chart .dlabel { font-size:11px; fill:#3a2e1e; }
+.prog-chart .bar { fill:#9a5a22; opacity:0.75; }
+.prog-chart .bar.spike { fill:#6b3410; opacity:1; }
+.prog-legend .lg-spike::before { border-color:#6b3410; border-top-width:6px; }
+.prog-spikes { font-size:0.88rem; color:#5a3e1a; margin:-0.8rem 0 1.5rem; }
+.prog-chart .bar-model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .hit { fill:transparent; cursor:crosshair; }
+.prog-tip { position:absolute; pointer-events:none; display:none;
+  background:#3a2e1e; color:#f4efe8; font-size:12px; line-height:1.4;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; }
+.prog-legend { display:flex; gap:1.2rem; font-size:0.8rem; color:#5a3e1a;
+  margin:0 0 1.5rem; flex-wrap:wrap; }
+.prog-legend span::before { content:""; display:inline-block; width:18px; height:0;
+  border-top:2px solid; margin-right:6px; vertical-align:middle; }
+.prog-legend .lg-actual::before { border-color:#9a5a22; }
+.prog-legend .lg-model::before { border-color:#0e9488; border-top-style:dashed; }
+.prog-legend .lg-ceiling::before { border-color:#8a7a60; border-top-style:dotted; }
+.prog-eq { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.9rem 1.1rem; font-family:Georgia,serif; font-size:1.05rem; color:#3a2e1e;
+  margin:1rem 0; }
+.prog-eq .sub { display:block; font-size:0.85rem; color:#8a7a60; margin-top:0.4rem;
+  font-family:inherit; }
+.prog-note { font-size:0.85rem; color:#8a7a60; }
+.prog-link { font-size:0.85rem; margin:-0.8rem 0 1.2rem; }
+.prog-link a { color:#0e9488; }
+.ch-status { font-size:0.85rem; color:#5a3e1a; margin:-0.6rem 0 1.2rem; }
+.ch-status.done { color:#0e6b5f; background:#e3efe9; border:1px solid #b9d8cc;
+  border-radius:6px; padding:0.5rem 0.8rem; margin:0 0 1.2rem; }
+table.prog-table { font-size:0.85rem; margin:1rem 0; }
+.fg-bar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 1.5rem; padding: 0.6rem 0.9rem;
+  background: #e8e0d0; border-radius: 8px;
+  border: 1px solid #d4c8b0; font-size: 0.85rem;
+}
+.fg-btn {
+  background: none; border: 1px solid #d4c8b0; color: #3a2a1a;
+  padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+}
+.fg-btn:hover { border-color: #a08060; }
+.fg-btn.active { background: #a08060; color: #f4efe8; border-color: #a08060; }
+.fg-count { color: #a08060; margin-left: auto; }
+.tier { margin: 0 0 2rem; }
+.tier h2 {
+  font-weight: 400; font-size: 1.3rem; margin: 0 0 0.1rem;
+  padding-bottom: 0.35rem; border-bottom: 2px solid #d4c8b0;
+}
+.cat-card {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 0.7rem 0.9rem; margin: 0 0 0.5rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+  text-decoration: none; color: #3a2a1a; transition: all 0.2s;
+}
+.cat-card:hover { border-color: #a08060; background: #ded4c0; }
+.cat-card .cat-name { font-size: 1.05rem; }
+.cat-card .cat-count { margin-left: auto; color: #a08060; font-size: 0.8rem; white-space: nowrap; }
+.cat-card.done { opacity: 0.3; }
+.cat-card.fg-empty { display: none; }
+.tier-empty { color: #a08060; font-size: 0.8rem; margin: 0.4rem 0 0; }
+.concept-row {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 0.6rem 0.4rem; border-bottom: 1px solid #d4c8b0;
+  text-decoration: none; color: #3a2a1a;
+}
+.concept-row:hover { background: #ede5d6; }
+.concept-row .mark { width: 22px; text-align: center; color: #b8863b; flex: none; }
+.concept-row .mark.deep { color: #a08060; font-size: 0.7rem; }
+.concept-row.done .ctitle { opacity: 0.35; text-decoration: line-through; }
+.concept-row.fg-hidden, body.hide-done .concept-row.done,
+body.hide-done .cat-card.done { display: none; }
+.fg-hidden-note { color: #a08060; font-size: 0.8rem; margin: 0.6rem 0 0; }
+.books {
+  margin: 2rem 0 0; padding: 0.9rem 1.1rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+}
+.books h3 { font-weight: 400; font-size: 1rem; margin: 0 0 0.4rem; }
+.books ul { margin: 0; padding-left: 1.2rem; }
+.books li { font-size: 0.85rem; margin: 0.15rem 0; }
+.concept-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  color: #a08060; font-size: 0.8rem; margin: 0 0 1.2rem;
+}
+.concept-meta .star { color: #b8863b; }
+.concept-side {
+  margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d4c8b0;
+  color: #a08060; font-size: 0.85rem; line-height: 1.7;
+}
+.concept-side a { color: #3a2a1a; border-bottom: 1px dotted #a08060; text-decoration: none; }
+.concept-done {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1px solid #d4c8b0; border-radius: 4px;
+  padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+  color: #a08060; transition: all 0.2s; margin-top: 1.2rem;
+}
+.concept-done:hover { border-color: #4ade80; color: #4ade80; }
+.concept-done.on { border-color: #4ade80; background: #4ade80; color: #1a1008; }
+.back-link {
+  display: inline-block; margin-bottom: 1rem;
+  color: #a08060; text-decoration: none; font-size: 0.9rem;
+}
+.back-link:hover { color: #d4a574; }
+.vid-tab {
+  margin: 0 0 1.2rem; background: #e8e0d0; border: 1px solid #d4c8b0;
+  border-radius: 8px; overflow: hidden;
+}
+.vid-tab summary {
+  padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.85rem;
+  color: #3a2a1a; list-style: none; user-select: none;
+}
+.vid-tab summary::-webkit-details-marker { display: none; }
+.vid-tab summary::before {
+  content: '▶'; display: inline-block; margin-right: 0.5rem;
+  font-size: 0.7rem; transition: transform 0.2s;
+}
+.vid-tab[open] summary::before { transform: rotate(90deg); }
+.vid-tab .vid-status {
+  float: right; font-size: 0.75rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; margin-left: 0.5rem;
+}
+.vid-tab .vid-ok { background: #4ade8040; color: #2d6a4f; }
+.vid-tab .vid-err { background: #f8717140; color: #9b2c2c; }
+.vid-tab .vid-list {
+  padding: 0 0.9rem 0.7rem; margin: 0;
+  list-style: none; font-size: 0.8rem;
+}
+.vid-tab .vid-list li {
+  padding: 0.35rem 0; border-top: 1px solid #d4c8b0;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.vid-tab .vid-list .vid-date {
+  color: #a08060; white-space: nowrap; flex: none;
+}
+.vid-tab .vid-list .vid-concepts {
+  color: #a08060; white-space: nowrap; flex: none; font-size: 0.75rem;
+}
+.vid-tab .vid-none {
+  padding: 0.4rem 0.9rem 0.7rem; color: #a08060; font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none"
+ onclick="jumpToBookmark()">
+  <span class="bm-label" id="bmLabel"></span>
+  <button class="bm-clear"
+   onclick="event.stopPropagation();clearBookmark()">Clear</button>
+</div>
+<div class="bm-toast" id="bmToast"></div>
+<a class="back-link" href="../accounting-financial-statements.html">&larr; Accounting &amp; Financial Statements</a>
+
+<div class="concept-meta"><span>standard</span><span>Accounting &amp; Financial Statements</span><span>added 2026-12-25</span></div>
+<h4 id="net_debt">Net Debt (Net Cash Position)</h4>
+
+<p><strong>Net debt</strong> answers a simple question: if a company used all its spare money to pay off what it has borrowed, how much would it still owe? You take <strong>total debt</strong> (bank loans, bonds and other borrowings) and subtract <strong>cash and cash equivalents</strong>, usually including short-term investments that can be sold quickly. A positive answer is net debt. A negative answer means the company holds more cash than debt, which is called a <strong>net cash position</strong>. Think of a household with a $300,000 mortgage and $50,000 in savings, which has net debt of $250,000. A household with $50,000 in savings and only a $10,000 car loan has net cash of $40,000.</p>
+
+<p>Net debt matters because the headline debt figure can badly mislead. Two companies might each owe $30 billion, but if one has $50 billion in the bank and the other has $1 billion, they live in different worlds. The first can repay lenders whenever it likes. The second must keep earning, or keep borrowing, to stay afloat. That difference shapes what interest rate a company pays, what <strong>credit rating</strong> it gets, and how it survives a recession. It also affects the wider economy. Companies with net cash can keep building and hiring when credit markets freeze, while heavily indebted ones tend to cut spending, sell assets or lay people off.</p>
+
+<p>The calculation takes three steps, all from the <strong>balance sheet</strong>. First, add up every borrowing: long-term debt, short-term debt, and the portion of long-term debt due within a year. Many analysts also include lease obligations. Second, add up cash, equivalents and marketable securities. Third, subtract the second total from the first. Notice what borrowing does. When a company sells $10 billion of bonds and puts the money in the bank, debt rises by $10 billion and so does cash, so net debt barely moves. It changes when the money leaves: spent on share buybacks, dividends, acquisitions or losses. Profits that pile up as cash push net debt down.</p>
+
+<p>The video opens with Nvidia holding $53.5 billion in cash against $32.4 billion of long-term debt. Subtract, and you get net cash of about $21.1 billion. (Because that debt figure is long-term only, any short-term borrowing would shrink the cushion.) The video says long-term debt was $7.5 billion in January and $32.4 billion by the end of October, after a $25 billion bond sale in June. Yet the company still had more cash than debt. Standard &amp; Poor's cut its rating anyway, from AA to AA-, and kept the outlook negative. The events described here are the video's account, so check them against company filings and S&amp;P's own release before relying on them.</p>
+
+<p>So why downgrade a company with net cash? Because a balance sheet measures the ability to pay, while a credit rating also judges the people and controls behind it. According to the video, S&amp;P lowered its grade for <strong>management and governance</strong> after Nvidia disclosed <strong>material weaknesses</strong> in internal controls, meaning its checks might not catch a serious error in the books, along with government investigations. S&amp;P reportedly described the business and finances as strong. The lesson is important: net cash is powerful protection, but it does not guarantee a rating. If lenders cannot fully trust how a company is run or how it reports its numbers, the cash figure itself earns a little less confidence.</p>
+
+<blockquote>"The stock market shouts, the credit market whispers."</blockquote>
+
+<p>Investors use net debt in two main ways. The first is valuation, through <strong>enterprise value</strong>: market value of the shares plus net debt. It estimates the price of the whole business, since a buyer takes on the debt but also gets the cash. Using the video's figures, a $3.2 trillion market value less $21.1 billion of net cash gives roughly $3.18 trillion. The second is <strong>leverage</strong>, often measured as debt or net debt divided by <strong>EBITDA</strong>, a rough gauge of yearly operating earnings. It asks how many years of earnings it would take to repay. The video says one S&amp;P tripwire for another downgrade is debt above 1.5 times such a measure.</p>
+
+<p>The biggest trap is assuming net debt captures everything a company might owe. It usually leaves out <strong>contingent liabilities</strong>, promises that cost money only if something goes wrong. The video says Nvidia has guaranteed up to $118 billion of partners' data center obligations, more than double its cash, with $105 billion tied to one Ohio site built for OpenAI. (The video later says $108 billion, so confirm the figure in the filings.) None had been paid out. As a pure stress test, adding $118 billion to the $32.4 billion of debt would turn $21.1 billion of net cash into about $97 billion of net debt. That is a worst case, but it shows what the simple number can hide.</p>
+
+<blockquote>"A guarantee is only worth what the guarantor's credit is worth."</blockquote>
+
+<p>Other nuances are worth knowing. Cash held abroad or in certain subsidiaries may be restricted or costly to move. Some cash is needed just to run the business, paying suppliers and staff, so it is not really spare. A balance sheet is also a snapshot of one day, and companies can look better at quarter-end than during the quarter. Large future purchase commitments may not count as debt. And net cash is not automatically good. A mature company hoarding money may be earning little on it, while a stable utility can carry heavy net debt quite safely because its revenue is so predictable. Always judge the number against the industry and the steadiness of earnings.</p>
+
+<p>A net cash position can disappear faster than people expect. A large buyback, a big acquisition, a collapse in sales or a called guarantee can each drain it. Trouble also tends to arrive together: if AI data center builders struggled to pay their bills, Nvidia might face falling orders and guarantee claims at the same moment. Then there is timing. A company can have plenty of assets and still face a <strong>liquidity</strong> crunch if large debts fall due before cash arrives and lenders refuse to roll them over. Rating cuts can make this worse by raising borrowing costs. That is why analysts read the debt maturity schedule and the footnotes, not only the two headline totals.</p>
+
+<p>Net debt connects directly to <strong>credit spreads</strong>, the extra yield lenders demand over government bonds, and <strong>credit default swaps</strong>, which act as insurance against non-payment. In the video, Nvidia's 2031 bond spread widened by only six <strong>basis points</strong> (0.06 of a percentage point) on the day of the downgrade, but the cost of insuring $10 million of its debt had already climbed from about $40,000 a year in June to about $127,000. Lenders were still not signaling distress, though they were less relaxed than before. The video says S&amp;P's outlook could return to stable if the investigations end without serious findings and Nvidia keeps more cash than debt. Watch both.</p>
+
+<p>Here is how to discuss it confidently. Start with the calculation: debt minus cash, where a negative result means net cash. Then ask three follow-up questions. Which way is it moving, and why? A company that goes from net cash to net debt to fund buybacks is different from one doing so to build profitable factories. What is left out, such as guarantees, leases or purchase commitments? And how reliable are the earnings and the people reporting them? Nvidia, as the video presents it, shows why all three matter. More cash than debt was a real strength, and the reason one notch was a warning rather than an emergency, but it was never the whole story.</p>
+<div class="concept-side">Related in this category: <a href="earnings_quality.html">Earnings Quality</a>, <a href="gross_margin.html">Gross Margin</a>, <a href="free_cash_flow.html">Free Cash Flow (FCF)</a>, <a href="held_to_maturity_accounting.html">Held-to-Maturity (HTM) Securities Accounting</a>, <a href="mark_to_model_valuation.html">Mark-to-Model Valuation (Private Asset Fair Value)</a>, <a href="capital_expenditure.html">Capital Expenditure (CapEx)</a></div>
+<button class="concept-done" data-slug="net_debt" onclick="toggleDone('net_debt')">&#x2713; Mark complete</button>
+<script>var BM_KEY = 'fg_c_net_debt';</script>
+<script src="../../book.js"></script>
+<script src="../fg.js"></script>
+</body>
+</html>
