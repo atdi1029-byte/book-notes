@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4efe8">
+<title>Selling, General and Administrative Expenses (SG&amp;A) - Finance Guide</title>
+<link rel="stylesheet" href="../../book.css">
+<style>
+.prog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px; margin:1rem 0 1.5rem; }
+.prog-stat { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.7rem 0.9rem; }
+.prog-stat .n { display:block; font-size:1.5rem; color:#5a3e1a; line-height:1.1; }
+.prog-stat .l { display:block; font-size:0.75rem; color:#8a7a60; margin-top:0.2rem; }
+.prog-chart { position:relative; margin:0.5rem 0 0.4rem; }
+.prog-chart svg { width:100%; height:auto; display:block; overflow:visible; }
+.prog-chart .grid { stroke:#ddd3c0; stroke-width:1; }
+.prog-chart .axis { stroke:#c8bca4; stroke-width:1; }
+.prog-chart .tick { fill:#8a7a60; font-size:11px; }
+.prog-chart .ylab { fill:#8a7a60; font-size:11px; }
+.prog-chart .actual { fill:none; stroke:#9a5a22; stroke-width:2; stroke-linejoin:round; }
+.prog-chart .actual-dot { fill:#9a5a22; stroke:#f4efe8; stroke-width:2; }
+.prog-chart .model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .ceiling { stroke:#8a7a60; stroke-width:1; stroke-dasharray:2 4; }
+.prog-chart .here { stroke:#9a5a22; stroke-width:1; stroke-dasharray:2 3; opacity:0.6; }
+.prog-chart .dlabel { font-size:11px; fill:#3a2e1e; }
+.prog-chart .bar { fill:#9a5a22; opacity:0.75; }
+.prog-chart .bar.spike { fill:#6b3410; opacity:1; }
+.prog-legend .lg-spike::before { border-color:#6b3410; border-top-width:6px; }
+.prog-spikes { font-size:0.88rem; color:#5a3e1a; margin:-0.8rem 0 1.5rem; }
+.prog-chart .bar-model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .hit { fill:transparent; cursor:crosshair; }
+.prog-tip { position:absolute; pointer-events:none; display:none;
+  background:#3a2e1e; color:#f4efe8; font-size:12px; line-height:1.4;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; }
+.prog-legend { display:flex; gap:1.2rem; font-size:0.8rem; color:#5a3e1a;
+  margin:0 0 1.5rem; flex-wrap:wrap; }
+.prog-legend span::before { content:""; display:inline-block; width:18px; height:0;
+  border-top:2px solid; margin-right:6px; vertical-align:middle; }
+.prog-legend .lg-actual::before { border-color:#9a5a22; }
+.prog-legend .lg-model::before { border-color:#0e9488; border-top-style:dashed; }
+.prog-legend .lg-ceiling::before { border-color:#8a7a60; border-top-style:dotted; }
+.prog-eq { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.9rem 1.1rem; font-family:Georgia,serif; font-size:1.05rem; color:#3a2e1e;
+  margin:1rem 0; }
+.prog-eq .sub { display:block; font-size:0.85rem; color:#8a7a60; margin-top:0.4rem;
+  font-family:inherit; }
+.prog-note { font-size:0.85rem; color:#8a7a60; }
+.prog-link { font-size:0.85rem; margin:-0.8rem 0 1.2rem; }
+.prog-link a { color:#0e9488; }
+.ch-status { font-size:0.85rem; color:#5a3e1a; margin:-0.6rem 0 1.2rem; }
+.ch-status.done { color:#0e6b5f; background:#e3efe9; border:1px solid #b9d8cc;
+  border-radius:6px; padding:0.5rem 0.8rem; margin:0 0 1.2rem; }
+table.prog-table { font-size:0.85rem; margin:1rem 0; }
+.fg-bar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 1.5rem; padding: 0.6rem 0.9rem;
+  background: #e8e0d0; border-radius: 8px;
+  border: 1px solid #d4c8b0; font-size: 0.85rem;
+}
+.fg-btn {
+  background: none; border: 1px solid #d4c8b0; color: #3a2a1a;
+  padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+}
+.fg-btn:hover { border-color: #a08060; }
+.fg-btn.active { background: #a08060; color: #f4efe8; border-color: #a08060; }
+.fg-count { color: #a08060; margin-left: auto; }
+.tier { margin: 0 0 2rem; }
+.tier h2 {
+  font-weight: 400; font-size: 1.3rem; margin: 0 0 0.1rem;
+  padding-bottom: 0.35rem; border-bottom: 2px solid #d4c8b0;
+}
+.cat-card {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 0.7rem 0.9rem; margin: 0 0 0.5rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+  text-decoration: none; color: #3a2a1a; transition: all 0.2s;
+}
+.cat-card:hover { border-color: #a08060; background: #ded4c0; }
+.cat-card .cat-name { font-size: 1.05rem; }
+.cat-card .cat-count { margin-left: auto; color: #a08060; font-size: 0.8rem; white-space: nowrap; }
+.cat-card.done { opacity: 0.3; }
+.cat-card.fg-empty { display: none; }
+.tier-empty { color: #a08060; font-size: 0.8rem; margin: 0.4rem 0 0; }
+.concept-row {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 0.6rem 0.4rem; border-bottom: 1px solid #d4c8b0;
+  text-decoration: none; color: #3a2a1a;
+}
+.concept-row:hover { background: #ede5d6; }
+.concept-row .mark { width: 22px; text-align: center; color: #b8863b; flex: none; }
+.concept-row .mark.deep { color: #a08060; font-size: 0.7rem; }
+.concept-row.done .ctitle { opacity: 0.35; text-decoration: line-through; }
+.concept-row.fg-hidden, body.hide-done .concept-row.done,
+body.hide-done .cat-card.done { display: none; }
+.fg-hidden-note { color: #a08060; font-size: 0.8rem; margin: 0.6rem 0 0; }
+.books {
+  margin: 2rem 0 0; padding: 0.9rem 1.1rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+}
+.books h3 { font-weight: 400; font-size: 1rem; margin: 0 0 0.4rem; }
+.books ul { margin: 0; padding-left: 1.2rem; }
+.books li { font-size: 0.85rem; margin: 0.15rem 0; }
+.concept-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  color: #a08060; font-size: 0.8rem; margin: 0 0 1.2rem;
+}
+.concept-meta .star { color: #b8863b; }
+.concept-side {
+  margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d4c8b0;
+  color: #a08060; font-size: 0.85rem; line-height: 1.7;
+}
+.concept-side a { color: #3a2a1a; border-bottom: 1px dotted #a08060; text-decoration: none; }
+.concept-done {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1px solid #d4c8b0; border-radius: 4px;
+  padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+  color: #a08060; transition: all 0.2s; margin-top: 1.2rem;
+}
+.concept-done:hover { border-color: #4ade80; color: #4ade80; }
+.concept-done.on { border-color: #4ade80; background: #4ade80; color: #1a1008; }
+.back-link {
+  display: inline-block; margin-bottom: 1rem;
+  color: #a08060; text-decoration: none; font-size: 0.9rem;
+}
+.back-link:hover { color: #d4a574; }
+.vid-tab {
+  margin: 0 0 1.2rem; background: #e8e0d0; border: 1px solid #d4c8b0;
+  border-radius: 8px; overflow: hidden;
+}
+.vid-tab summary {
+  padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.85rem;
+  color: #3a2a1a; list-style: none; user-select: none;
+}
+.vid-tab summary::-webkit-details-marker { display: none; }
+.vid-tab summary::before {
+  content: '▶'; display: inline-block; margin-right: 0.5rem;
+  font-size: 0.7rem; transition: transform 0.2s;
+}
+.vid-tab[open] summary::before { transform: rotate(90deg); }
+.vid-tab .vid-status {
+  float: right; font-size: 0.75rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; margin-left: 0.5rem;
+}
+.vid-tab .vid-ok { background: #4ade8040; color: #2d6a4f; }
+.vid-tab .vid-err { background: #f8717140; color: #9b2c2c; }
+.vid-tab .vid-list {
+  padding: 0 0.9rem 0.7rem; margin: 0;
+  list-style: none; font-size: 0.8rem;
+}
+.vid-tab .vid-list li {
+  padding: 0.35rem 0; border-top: 1px solid #d4c8b0;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.vid-tab .vid-list .vid-date {
+  color: #a08060; white-space: nowrap; flex: none;
+}
+.vid-tab .vid-list .vid-concepts {
+  color: #a08060; white-space: nowrap; flex: none; font-size: 0.75rem;
+}
+.vid-tab .vid-none {
+  padding: 0.4rem 0.9rem 0.7rem; color: #a08060; font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none"
+ onclick="jumpToBookmark()">
+  <span class="bm-label" id="bmLabel"></span>
+  <button class="bm-clear"
+   onclick="event.stopPropagation();clearBookmark()">Clear</button>
+</div>
+<div class="bm-toast" id="bmToast"></div>
+<a class="back-link" href="../accounting-financial-statements.html">&larr; Accounting &amp; Financial Statements</a>
+
+<div class="concept-meta"><span>standard</span><span>Accounting &amp; Financial Statements</span><span>added 2026-12-26</span></div>
+<h4 id="sga_expenses">Selling, General and Administrative Expenses (SG&A)</h4>
+
+<p><strong>Selling, General and Administrative expenses</strong>, almost always shortened to <strong>SG&A</strong>, are the costs of running a business that don't go directly into making the thing it sells. For a home builder, the lumber, concrete, land and framing crews belong to the house. The sales agents, advertising, headquarters salaries, accountants, lawyers, office leases and software belong to SG&A. People often call it <strong>overhead</strong>. "Selling" covers the cost of finding customers and closing deals. "General and administrative" covers the cost of keeping the company functioning at all. A useful test is to ask whether a cost can be pinned to one particular house. If it can't, it is usually SG&A.</p>
+
+<p>To see where SG&A sits, walk down the <strong>income statement</strong>. It starts with <strong>revenue</strong>, the money from sales. Subtract the <strong>cost of goods sold</strong>, the direct cost of what was sold, and you have <strong>gross profit</strong>. Expressed as a percentage of revenue, that is the <strong>gross margin</strong>. Next you subtract SG&A, and what remains is <strong>operating income</strong>, the profit from the actual business before items such as taxes. So gross profit is not money the owners get to keep. It is the pool that has to pay for all the overhead first. Shareholders only benefit from whatever is left after that pool has covered it.</p>
+
+<p>Analysts usually restate SG&A as a percentage of revenue, called the <strong>SG&A ratio</strong>. A dollar figure alone tells you little, because $100 million of overhead is crushing for a small company and trivial for a giant one. The ratio puts overhead on the same scale as gross margin, so the two can be compared directly. Gross margin minus the SG&A ratio gives you roughly the <strong>operating margin</strong>. If a company keeps 20 cents of each sales dollar after direct costs and spends 11 cents on overhead, it earns about 9 cents. If it keeps 12 cents and spends 13, it loses a penny on every dollar of sales.</p>
+
+<p>That second case is what KB Home described. For the current quarter, it guided to a gross margin between 11.2% and 12.8%, and SG&A between 12.7% and 13.7% of revenue. At the midpoints, that is 12.0% against 13.2%, an operating margin of about negative 1.2%. The two ranges barely overlap, at their most favorable edges. The video put it this way:</p>
+
+<blockquote>"In plain English, guys, all forgetting about all the financial jargon, one of America's biggest home builders is telling you it may spend more running that business than it makes building the houses."</blockquote>
+
+<p>Management itself warned that it could struggle to earn a profit this quarter. That is guidance, not a reported result.</p>
+
+<p>Why would overhead take such a large bite? Much of SG&A is a <strong>fixed cost</strong>, meaning it doesn't shrink automatically when sales do. Headquarters rent is the same whether you deliver 2,000 homes or 4,000. Other parts, such as sales commissions, are <strong>variable costs</strong> that rise and fall with sales. When revenue drops, the fixed portion gets spread over fewer dollars and the ratio climbs, even if the company hasn't spent a cent more. This effect is called <strong>operating deleverage</strong>. It works in reverse too: in a boom, revenue grows faster than overhead, the ratio falls and profits rise faster than sales. That is <strong>operating leverage</strong>.</p>
+
+<p>Here is a simplified illustration using round assumptions. KB expects to deliver as few as 2,000 homes this quarter, at an implied average price of about $450,000. That works out to roughly $900 million of revenue, compared with $1.54 billion last quarter. A 13.2% SG&A ratio on $900 million is about $119 million. Now imagine that exact same $119 million spread across $1.54 billion: the ratio would be only about 7.7%. Real overhead isn't perfectly fixed, so these are not KB's actual figures for last quarter. The point is how powerfully the denominator matters. A company can hold spending flat and still watch its overhead ratio jump.</p>
+
+<p>Investors use SG&A as a gauge of discipline and of breathing room. First, compare the ratio with the same quarter a year earlier, because home building is seasonal and comparing different quarters can mislead. Second, compare it with rival builders, while checking that they count the same items. Third, set it against gross margin and watch the gap. A wide, steady gap means the company can absorb bad news. A narrowing gap means small changes in price or volume can erase profit. Finally, listen for cost-cutting plans and check later whether they appear in the numbers. KB is targeting $20,000 of cost cuts per home, which its CEO called a target, not a forecast.</p>
+
+<p>One common mistake is assuming that every discount lands in SG&A. Advertising and sales commissions normally do, but price reductions lower revenue, and concessions such as mortgage rate buy-downs typically reduce revenue or raise cost of sales. Either way, they hit gross margin before you ever reach overhead. Companies don't all classify costs identically, so read the footnotes before comparing two of them. SG&A also usually excludes interest and income taxes. And a low ratio isn't automatically good. A firm can flatter this quarter by cutting marketing or losing experienced people, then pay for it later when demand returns and nobody is there to capture it.</p>
+
+<p>When gross margin falls below the SG&A ratio, the core business is losing money at that pace of sales. That doesn't mean the company is about to fail. A <strong>profit squeeze</strong> is different from a <strong>solvency</strong> problem, which is being unable to pay what you owe. KB reported about $1.3 billion of liquidity, cut land spending by 28% last quarter and said it expects this quarter to be the low point of the year. Management also attributed about half of the expected margin drop to building fewer houses over the same fixed costs. The risk is that sales don't recover, leaving layoffs, community closures, inventory write-downs or deeper price cuts.</p>
+
+<p>SG&A connects to much of what you'll see elsewhere in finance. It helps determine the <strong>break-even point</strong>, the sales level at which profit is zero. It feeds operating margin, then earnings per share, which at KB fell from $1.55 to $1.07 last quarter. It also explains why a builder's troubles can reach ordinary homeowners. For two years, according to the video, builder margins absorbed much of the pressure from higher mortgage rates. Overhead marks roughly where that cushion runs out. Past it, a builder has strong reasons to build fewer homes, trim costs or change prices. So when you hear a margin figure, ask the follow-up: how much overhead does it have to cover?</p>
+<div class="concept-side">Related in this category: <a href="earnings_quality.html">Earnings Quality</a>, <a href="gross_margin.html">Gross Margin</a>, <a href="free_cash_flow.html">Free Cash Flow (FCF)</a>, <a href="held_to_maturity_accounting.html">Held-to-Maturity (HTM) Securities Accounting</a>, <a href="mark_to_model_valuation.html">Mark-to-Model Valuation (Private Asset Fair Value)</a>, <a href="capital_expenditure.html">Capital Expenditure (CapEx)</a></div>
+<button class="concept-done" data-slug="sga_expenses" onclick="toggleDone('sga_expenses')">&#x2713; Mark complete</button>
+<script>var BM_KEY = 'fg_c_sga_expenses';</script>
+<script src="../../book.js"></script>
+<script src="../fg.js"></script>
+</body>
+</html>

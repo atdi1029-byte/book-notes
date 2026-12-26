@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4efe8">
+<title>Spec Homes vs. Built-to-Order Homes - Finance Guide</title>
+<link rel="stylesheet" href="../../book.css">
+<style>
+.prog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px; margin:1rem 0 1.5rem; }
+.prog-stat { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.7rem 0.9rem; }
+.prog-stat .n { display:block; font-size:1.5rem; color:#5a3e1a; line-height:1.1; }
+.prog-stat .l { display:block; font-size:0.75rem; color:#8a7a60; margin-top:0.2rem; }
+.prog-chart { position:relative; margin:0.5rem 0 0.4rem; }
+.prog-chart svg { width:100%; height:auto; display:block; overflow:visible; }
+.prog-chart .grid { stroke:#ddd3c0; stroke-width:1; }
+.prog-chart .axis { stroke:#c8bca4; stroke-width:1; }
+.prog-chart .tick { fill:#8a7a60; font-size:11px; }
+.prog-chart .ylab { fill:#8a7a60; font-size:11px; }
+.prog-chart .actual { fill:none; stroke:#9a5a22; stroke-width:2; stroke-linejoin:round; }
+.prog-chart .actual-dot { fill:#9a5a22; stroke:#f4efe8; stroke-width:2; }
+.prog-chart .model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .ceiling { stroke:#8a7a60; stroke-width:1; stroke-dasharray:2 4; }
+.prog-chart .here { stroke:#9a5a22; stroke-width:1; stroke-dasharray:2 3; opacity:0.6; }
+.prog-chart .dlabel { font-size:11px; fill:#3a2e1e; }
+.prog-chart .bar { fill:#9a5a22; opacity:0.75; }
+.prog-chart .bar.spike { fill:#6b3410; opacity:1; }
+.prog-legend .lg-spike::before { border-color:#6b3410; border-top-width:6px; }
+.prog-spikes { font-size:0.88rem; color:#5a3e1a; margin:-0.8rem 0 1.5rem; }
+.prog-chart .bar-model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .hit { fill:transparent; cursor:crosshair; }
+.prog-tip { position:absolute; pointer-events:none; display:none;
+  background:#3a2e1e; color:#f4efe8; font-size:12px; line-height:1.4;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; }
+.prog-legend { display:flex; gap:1.2rem; font-size:0.8rem; color:#5a3e1a;
+  margin:0 0 1.5rem; flex-wrap:wrap; }
+.prog-legend span::before { content:""; display:inline-block; width:18px; height:0;
+  border-top:2px solid; margin-right:6px; vertical-align:middle; }
+.prog-legend .lg-actual::before { border-color:#9a5a22; }
+.prog-legend .lg-model::before { border-color:#0e9488; border-top-style:dashed; }
+.prog-legend .lg-ceiling::before { border-color:#8a7a60; border-top-style:dotted; }
+.prog-eq { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.9rem 1.1rem; font-family:Georgia,serif; font-size:1.05rem; color:#3a2e1e;
+  margin:1rem 0; }
+.prog-eq .sub { display:block; font-size:0.85rem; color:#8a7a60; margin-top:0.4rem;
+  font-family:inherit; }
+.prog-note { font-size:0.85rem; color:#8a7a60; }
+.prog-link { font-size:0.85rem; margin:-0.8rem 0 1.2rem; }
+.prog-link a { color:#0e9488; }
+.ch-status { font-size:0.85rem; color:#5a3e1a; margin:-0.6rem 0 1.2rem; }
+.ch-status.done { color:#0e6b5f; background:#e3efe9; border:1px solid #b9d8cc;
+  border-radius:6px; padding:0.5rem 0.8rem; margin:0 0 1.2rem; }
+table.prog-table { font-size:0.85rem; margin:1rem 0; }
+.fg-bar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 1.5rem; padding: 0.6rem 0.9rem;
+  background: #e8e0d0; border-radius: 8px;
+  border: 1px solid #d4c8b0; font-size: 0.85rem;
+}
+.fg-btn {
+  background: none; border: 1px solid #d4c8b0; color: #3a2a1a;
+  padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+}
+.fg-btn:hover { border-color: #a08060; }
+.fg-btn.active { background: #a08060; color: #f4efe8; border-color: #a08060; }
+.fg-count { color: #a08060; margin-left: auto; }
+.tier { margin: 0 0 2rem; }
+.tier h2 {
+  font-weight: 400; font-size: 1.3rem; margin: 0 0 0.1rem;
+  padding-bottom: 0.35rem; border-bottom: 2px solid #d4c8b0;
+}
+.cat-card {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 0.7rem 0.9rem; margin: 0 0 0.5rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+  text-decoration: none; color: #3a2a1a; transition: all 0.2s;
+}
+.cat-card:hover { border-color: #a08060; background: #ded4c0; }
+.cat-card .cat-name { font-size: 1.05rem; }
+.cat-card .cat-count { margin-left: auto; color: #a08060; font-size: 0.8rem; white-space: nowrap; }
+.cat-card.done { opacity: 0.3; }
+.cat-card.fg-empty { display: none; }
+.tier-empty { color: #a08060; font-size: 0.8rem; margin: 0.4rem 0 0; }
+.concept-row {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 0.6rem 0.4rem; border-bottom: 1px solid #d4c8b0;
+  text-decoration: none; color: #3a2a1a;
+}
+.concept-row:hover { background: #ede5d6; }
+.concept-row .mark { width: 22px; text-align: center; color: #b8863b; flex: none; }
+.concept-row .mark.deep { color: #a08060; font-size: 0.7rem; }
+.concept-row.done .ctitle { opacity: 0.35; text-decoration: line-through; }
+.concept-row.fg-hidden, body.hide-done .concept-row.done,
+body.hide-done .cat-card.done { display: none; }
+.fg-hidden-note { color: #a08060; font-size: 0.8rem; margin: 0.6rem 0 0; }
+.books {
+  margin: 2rem 0 0; padding: 0.9rem 1.1rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+}
+.books h3 { font-weight: 400; font-size: 1rem; margin: 0 0 0.4rem; }
+.books ul { margin: 0; padding-left: 1.2rem; }
+.books li { font-size: 0.85rem; margin: 0.15rem 0; }
+.concept-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  color: #a08060; font-size: 0.8rem; margin: 0 0 1.2rem;
+}
+.concept-meta .star { color: #b8863b; }
+.concept-side {
+  margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d4c8b0;
+  color: #a08060; font-size: 0.85rem; line-height: 1.7;
+}
+.concept-side a { color: #3a2a1a; border-bottom: 1px dotted #a08060; text-decoration: none; }
+.concept-done {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1px solid #d4c8b0; border-radius: 4px;
+  padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+  color: #a08060; transition: all 0.2s; margin-top: 1.2rem;
+}
+.concept-done:hover { border-color: #4ade80; color: #4ade80; }
+.concept-done.on { border-color: #4ade80; background: #4ade80; color: #1a1008; }
+.back-link {
+  display: inline-block; margin-bottom: 1rem;
+  color: #a08060; text-decoration: none; font-size: 0.9rem;
+}
+.back-link:hover { color: #d4a574; }
+.vid-tab {
+  margin: 0 0 1.2rem; background: #e8e0d0; border: 1px solid #d4c8b0;
+  border-radius: 8px; overflow: hidden;
+}
+.vid-tab summary {
+  padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.85rem;
+  color: #3a2a1a; list-style: none; user-select: none;
+}
+.vid-tab summary::-webkit-details-marker { display: none; }
+.vid-tab summary::before {
+  content: '▶'; display: inline-block; margin-right: 0.5rem;
+  font-size: 0.7rem; transition: transform 0.2s;
+}
+.vid-tab[open] summary::before { transform: rotate(90deg); }
+.vid-tab .vid-status {
+  float: right; font-size: 0.75rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; margin-left: 0.5rem;
+}
+.vid-tab .vid-ok { background: #4ade8040; color: #2d6a4f; }
+.vid-tab .vid-err { background: #f8717140; color: #9b2c2c; }
+.vid-tab .vid-list {
+  padding: 0 0.9rem 0.7rem; margin: 0;
+  list-style: none; font-size: 0.8rem;
+}
+.vid-tab .vid-list li {
+  padding: 0.35rem 0; border-top: 1px solid #d4c8b0;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.vid-tab .vid-list .vid-date {
+  color: #a08060; white-space: nowrap; flex: none;
+}
+.vid-tab .vid-list .vid-concepts {
+  color: #a08060; white-space: nowrap; flex: none; font-size: 0.75rem;
+}
+.vid-tab .vid-none {
+  padding: 0.4rem 0.9rem 0.7rem; color: #a08060; font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none"
+ onclick="jumpToBookmark()">
+  <span class="bm-label" id="bmLabel"></span>
+  <button class="bm-clear"
+   onclick="event.stopPropagation();clearBookmark()">Clear</button>
+</div>
+<div class="bm-toast" id="bmToast"></div>
+<a class="back-link" href="../real-estate.html">&larr; Real Estate</a>
+
+<div class="concept-meta"><span>deep cut</span><span>Real Estate</span><span>added 2026-12-26</span></div>
+<h4 id="spec_home_inventory">Spec Homes vs. Built-to-Order Homes</h4>
+
+<p>A <strong>spec home</strong>, short for speculative home, is a house a builder starts before any particular buyer has agreed to purchase it. The builder chooses the floor plan, finishes and lot, pays to construct it, and bets that someone will come along. A <strong>built-to-order home</strong> (often shortened to BTO) works the other way around. A buyer signs a contract first, picks a design and options, puts down a deposit, and only then does construction begin. The physical house may look identical in both cases. What differs is who carries the risk of not finding a buyer. With built-to-order, demand is established before most of the money is spent. With spec, the money goes out first and demand is a forecast.</p>
+
+<p>The distinction matters because it shapes how builders behave when the market turns. An unsold finished house, known as <strong>finished inventory</strong> or a standing spec, costs money every day it sits. The builder's cash is tied up in land, lumber and labor, and there is interest, property tax, insurance, utilities and upkeep to pay. A family that already owns its home can usually wait for a better offer. A builder with rows of empty houses has much less reason to. That urgency makes unsold new homes one of the earliest places where price weakness appears, and it can spill into nearby resale values, construction employment, demand for materials, and the earnings of publicly traded builders.</p>
+
+<p>Mechanically, a built-to-order sale runs in sequence. The buyer signs, which the builder records as an <strong>order</strong>. The house joins the <strong>backlog</strong>, meaning homes sold but not yet delivered. Construction typically takes several months. At closing the buyer pays the balance, and only then does the builder count the <strong>revenue</strong>. A spec sale reorders this: the builder buys or develops the lot, starts construction, carries the cost, and markets the home while it is being built or after it is finished. The spec buyer can often move in within weeks, which appeals to people relocating, those whose lease is ending, and anyone who wants to lock a mortgage rate soon.</p>
+
+<p>Each model has a financial trade-off. Built-to-order usually earns a healthier <strong>gross margin</strong>, the share of each sales dollar left after paying for land and construction, because buyers pay for upgrades and the builder rarely has to mark down a house someone already chose. It also gives visibility: a large backlog tells management what future closings should look like. But buyers must wait, and they can still cancel, forfeiting some or all of their deposit depending on the contract and state law. Spec building offers speed and lets crews work at a steady, efficient pace. The price of that convenience is exposure. If demand falls after the foundations are poured, the builder owns the problem.</p>
+
+<p>KB Home's latest report, as described in the video, shows the pressure at work. Net orders, which are new contracts minus cancellations, fell 24% from a year earlier. The <strong>cancellation rate</strong> rose to 25% from 18%, so roughly one signed buyer in four walked away. Gross margin slipped from 17% to 14.4%, with guidance of only 11.2% to 12.8% for the current quarter. KB said it did not chase price on homes sold before construction and discounted its finished inventory instead. In other words, it tried to protect the terms in its backlog while using price to move the houses that were already standing and waiting for someone to buy them.</p>
+
+<p>That choice has a clear logic. Imagine a builder has 100 homes under contract at $470,000 and 20 similar finished homes unsold. These figures are illustrative, not KB's. If the builder publicly cuts the list price of everything, the 100 waiting buyers may ask for the same deal or cancel. Cutting $25,000 only on the 20 standing homes costs $500,000. Extending that cut to all 120 costs $3 million. Targeted discounting is therefore far cheaper, at least in the short run. The catch is that buyers in the backlog can still see what the house down the street sold for, and some may decide that losing a deposit is better than overpaying.</p>
+
+<p>Discounts also do not always show up as discounts. A builder can leave the contract price alone and pay the buyer's closing costs, throw in upgrades, or fund a <strong>mortgage rate buydown</strong>, an upfront payment to the lender that lowers the buyer's interest rate. The video notes that Lennar, another large builder, said incentives consumed 12.8% of its revenue last quarter, against a historical average it has put at 4% to 6%. The video's illustration is that 12.8% of a $400,000 house is about $51,000. A recorded sale price can look firm while the builder's real proceeds are much lower, and much of that gap appears in the income statement's margin instead of in home price data.</p>
+
+<blockquote>"The price a builder prints and the price a builder actually gets have stopped being the same number."</blockquote>
+
+<p>Investors watch the split between spec and built-to-order for early warnings. The first signal is the count of <strong>completed, unsold homes</strong>, both at individual companies and in the Census Bureau's monthly new residential sales report. A rising count suggests more discounting ahead. The second is orders and <strong>absorption pace</strong>, or sales per community per month; KB's fell to 2.2 from 3. The third is cancellations, because a cancelled contract on a partly built house turns a built-to-order home into an unplanned spec. The fourth is gross margin guidance. Orders and guidance look forward, while revenue reflects contracts signed months earlier. As the video puts it, revenue is the rear view mirror and orders are the windshield.</p>
+
+<p>Several misconceptions are worth clearing up. "Spec" does not mean low quality or risky for the buyer to live in; it only describes when the house was started relative to the sale. A built-to-order backlog is not guaranteed income, since contracts can be cancelled and buyers can fail to qualify for a loan. A company can also report a higher <strong>average selling price</strong> while discounting heavily, because the average depends on which homes closed, where they were and how large they were. KB's average rose from about $466,000 to about $470,000 even as margin shrank. Finally, a builder favoring built-to-order is not immune to a downturn. It may carry less unsold inventory, yet still face falling orders and overhead spread across fewer houses.</p>
+
+<p>The model breaks down when demand drops faster than builders can adjust. Cancellations pile up half-built homes with no buyer, markdowns on those homes lower the comparable sales that appraisers use, lower appraisals can derail other buyers' financing, and more of them cancel. Builders with heavy debt and large spec inventories may be forced to sell at a loss to raise cash, and may have to take <strong>impairments</strong>, accounting write-downs on land or communities no longer worth what was paid. In the 2006 to 2009 housing bust, this combination pushed a number of builders into bankruptcy. The video stresses that KB's present situation is different: it describes a profit squeeze rather than a solvency problem, with about $1.3 billion of liquidity.</p>
+
+<p>Margins also have to cover <strong>overhead</strong>, the cost of running the company beyond the houses themselves, such as administration and selling expense. KB guided to overhead of 12.7% to 13.7% of revenue against a gross margin of 11.2% to 12.8%. At the midpoints, that is 13.2% going out against 12% coming in from home sales, which is why management warned it might struggle to earn a profit this quarter. Management expects the quarter to be the low point, and said about half of the margin decline comes from spreading fixed costs over fewer houses. That is a reminder that both building methods depend on volume. Selling before you build reduces inventory risk, but it cannot manufacture buyers.</p>
+
+<p>This concept connects directly to <strong>operating leverage</strong> (fixed costs magnifying changes in sales), mortgage rates, inventory cycles and home equity. A homeowner competes with nearby builders, especially where large new subdivisions are selling. A builder can offer a below-market rate and paid closing costs, while an individual seller often has mainly one lever, the price. So when you hear that home prices look stable, ask three questions. How many finished new homes are unsold? What incentives are being paid to close sales? And what is happening to builder margins? Together they tell you far more than the headline median price. In conversation, the short version is this: built-to-order secures the buyer before building, spec builds before securing the buyer, and whoever holds unsold houses feels a downturn first.</p>
+<div class="concept-side">Related in this category: <a href="fixed_rate_mortgage_insulation.html">Fixed-Rate Mortgage Insulation</a>, <a href="30_year_fixed_mortgage_rate.html">30-Year Fixed Mortgage Rate</a>, <a href="mortgage_spread.html">Mortgage Spread (Treasury-to-Mortgage Rate)</a>, <a href="extend_and_pretend.html">Extend and Pretend (Loan Maturity Extension Strategy)</a>, <a href="loan_to_value_ratio.html">Loan-to-Value (LTV) Ratio</a>, <a href="cash_in_refinance.html">Cash-In Refinance (Equity Recapture Requirement)</a></div>
+<button class="concept-done" data-slug="spec_home_inventory" onclick="toggleDone('spec_home_inventory')">&#x2713; Mark complete</button>
+<script>var BM_KEY = 'fg_c_spec_home_inventory';</script>
+<script src="../../book.js"></script>
+<script src="../fg.js"></script>
+</body>
+</html>

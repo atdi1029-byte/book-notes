@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4efe8">
+<title>Mortgage Refinancing - Finance Guide</title>
+<link rel="stylesheet" href="../../book.css">
+<style>
+.prog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px; margin:1rem 0 1.5rem; }
+.prog-stat { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.7rem 0.9rem; }
+.prog-stat .n { display:block; font-size:1.5rem; color:#5a3e1a; line-height:1.1; }
+.prog-stat .l { display:block; font-size:0.75rem; color:#8a7a60; margin-top:0.2rem; }
+.prog-chart { position:relative; margin:0.5rem 0 0.4rem; }
+.prog-chart svg { width:100%; height:auto; display:block; overflow:visible; }
+.prog-chart .grid { stroke:#ddd3c0; stroke-width:1; }
+.prog-chart .axis { stroke:#c8bca4; stroke-width:1; }
+.prog-chart .tick { fill:#8a7a60; font-size:11px; }
+.prog-chart .ylab { fill:#8a7a60; font-size:11px; }
+.prog-chart .actual { fill:none; stroke:#9a5a22; stroke-width:2; stroke-linejoin:round; }
+.prog-chart .actual-dot { fill:#9a5a22; stroke:#f4efe8; stroke-width:2; }
+.prog-chart .model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .ceiling { stroke:#8a7a60; stroke-width:1; stroke-dasharray:2 4; }
+.prog-chart .here { stroke:#9a5a22; stroke-width:1; stroke-dasharray:2 3; opacity:0.6; }
+.prog-chart .dlabel { font-size:11px; fill:#3a2e1e; }
+.prog-chart .bar { fill:#9a5a22; opacity:0.75; }
+.prog-chart .bar.spike { fill:#6b3410; opacity:1; }
+.prog-legend .lg-spike::before { border-color:#6b3410; border-top-width:6px; }
+.prog-spikes { font-size:0.88rem; color:#5a3e1a; margin:-0.8rem 0 1.5rem; }
+.prog-chart .bar-model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .hit { fill:transparent; cursor:crosshair; }
+.prog-tip { position:absolute; pointer-events:none; display:none;
+  background:#3a2e1e; color:#f4efe8; font-size:12px; line-height:1.4;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; }
+.prog-legend { display:flex; gap:1.2rem; font-size:0.8rem; color:#5a3e1a;
+  margin:0 0 1.5rem; flex-wrap:wrap; }
+.prog-legend span::before { content:""; display:inline-block; width:18px; height:0;
+  border-top:2px solid; margin-right:6px; vertical-align:middle; }
+.prog-legend .lg-actual::before { border-color:#9a5a22; }
+.prog-legend .lg-model::before { border-color:#0e9488; border-top-style:dashed; }
+.prog-legend .lg-ceiling::before { border-color:#8a7a60; border-top-style:dotted; }
+.prog-eq { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.9rem 1.1rem; font-family:Georgia,serif; font-size:1.05rem; color:#3a2e1e;
+  margin:1rem 0; }
+.prog-eq .sub { display:block; font-size:0.85rem; color:#8a7a60; margin-top:0.4rem;
+  font-family:inherit; }
+.prog-note { font-size:0.85rem; color:#8a7a60; }
+.prog-link { font-size:0.85rem; margin:-0.8rem 0 1.2rem; }
+.prog-link a { color:#0e9488; }
+.ch-status { font-size:0.85rem; color:#5a3e1a; margin:-0.6rem 0 1.2rem; }
+.ch-status.done { color:#0e6b5f; background:#e3efe9; border:1px solid #b9d8cc;
+  border-radius:6px; padding:0.5rem 0.8rem; margin:0 0 1.2rem; }
+table.prog-table { font-size:0.85rem; margin:1rem 0; }
+.fg-bar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 1.5rem; padding: 0.6rem 0.9rem;
+  background: #e8e0d0; border-radius: 8px;
+  border: 1px solid #d4c8b0; font-size: 0.85rem;
+}
+.fg-btn {
+  background: none; border: 1px solid #d4c8b0; color: #3a2a1a;
+  padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+}
+.fg-btn:hover { border-color: #a08060; }
+.fg-btn.active { background: #a08060; color: #f4efe8; border-color: #a08060; }
+.fg-count { color: #a08060; margin-left: auto; }
+.tier { margin: 0 0 2rem; }
+.tier h2 {
+  font-weight: 400; font-size: 1.3rem; margin: 0 0 0.1rem;
+  padding-bottom: 0.35rem; border-bottom: 2px solid #d4c8b0;
+}
+.cat-card {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 0.7rem 0.9rem; margin: 0 0 0.5rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+  text-decoration: none; color: #3a2a1a; transition: all 0.2s;
+}
+.cat-card:hover { border-color: #a08060; background: #ded4c0; }
+.cat-card .cat-name { font-size: 1.05rem; }
+.cat-card .cat-count { margin-left: auto; color: #a08060; font-size: 0.8rem; white-space: nowrap; }
+.cat-card.done { opacity: 0.3; }
+.cat-card.fg-empty { display: none; }
+.tier-empty { color: #a08060; font-size: 0.8rem; margin: 0.4rem 0 0; }
+.concept-row {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 0.6rem 0.4rem; border-bottom: 1px solid #d4c8b0;
+  text-decoration: none; color: #3a2a1a;
+}
+.concept-row:hover { background: #ede5d6; }
+.concept-row .mark { width: 22px; text-align: center; color: #b8863b; flex: none; }
+.concept-row .mark.deep { color: #a08060; font-size: 0.7rem; }
+.concept-row.done .ctitle { opacity: 0.35; text-decoration: line-through; }
+.concept-row.fg-hidden, body.hide-done .concept-row.done,
+body.hide-done .cat-card.done { display: none; }
+.fg-hidden-note { color: #a08060; font-size: 0.8rem; margin: 0.6rem 0 0; }
+.books {
+  margin: 2rem 0 0; padding: 0.9rem 1.1rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+}
+.books h3 { font-weight: 400; font-size: 1rem; margin: 0 0 0.4rem; }
+.books ul { margin: 0; padding-left: 1.2rem; }
+.books li { font-size: 0.85rem; margin: 0.15rem 0; }
+.concept-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  color: #a08060; font-size: 0.8rem; margin: 0 0 1.2rem;
+}
+.concept-meta .star { color: #b8863b; }
+.concept-side {
+  margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d4c8b0;
+  color: #a08060; font-size: 0.85rem; line-height: 1.7;
+}
+.concept-side a { color: #3a2a1a; border-bottom: 1px dotted #a08060; text-decoration: none; }
+.concept-done {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1px solid #d4c8b0; border-radius: 4px;
+  padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+  color: #a08060; transition: all 0.2s; margin-top: 1.2rem;
+}
+.concept-done:hover { border-color: #4ade80; color: #4ade80; }
+.concept-done.on { border-color: #4ade80; background: #4ade80; color: #1a1008; }
+.back-link {
+  display: inline-block; margin-bottom: 1rem;
+  color: #a08060; text-decoration: none; font-size: 0.9rem;
+}
+.back-link:hover { color: #d4a574; }
+.vid-tab {
+  margin: 0 0 1.2rem; background: #e8e0d0; border: 1px solid #d4c8b0;
+  border-radius: 8px; overflow: hidden;
+}
+.vid-tab summary {
+  padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.85rem;
+  color: #3a2a1a; list-style: none; user-select: none;
+}
+.vid-tab summary::-webkit-details-marker { display: none; }
+.vid-tab summary::before {
+  content: '▶'; display: inline-block; margin-right: 0.5rem;
+  font-size: 0.7rem; transition: transform 0.2s;
+}
+.vid-tab[open] summary::before { transform: rotate(90deg); }
+.vid-tab .vid-status {
+  float: right; font-size: 0.75rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; margin-left: 0.5rem;
+}
+.vid-tab .vid-ok { background: #4ade8040; color: #2d6a4f; }
+.vid-tab .vid-err { background: #f8717140; color: #9b2c2c; }
+.vid-tab .vid-list {
+  padding: 0 0.9rem 0.7rem; margin: 0;
+  list-style: none; font-size: 0.8rem;
+}
+.vid-tab .vid-list li {
+  padding: 0.35rem 0; border-top: 1px solid #d4c8b0;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.vid-tab .vid-list .vid-date {
+  color: #a08060; white-space: nowrap; flex: none;
+}
+.vid-tab .vid-list .vid-concepts {
+  color: #a08060; white-space: nowrap; flex: none; font-size: 0.75rem;
+}
+.vid-tab .vid-none {
+  padding: 0.4rem 0.9rem 0.7rem; color: #a08060; font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none"
+ onclick="jumpToBookmark()">
+  <span class="bm-label" id="bmLabel"></span>
+  <button class="bm-clear"
+   onclick="event.stopPropagation();clearBookmark()">Clear</button>
+</div>
+<div class="bm-toast" id="bmToast"></div>
+<a class="back-link" href="../personal-finance-basics.html">&larr; Personal Finance Basics</a>
+
+<div class="concept-meta"><span>standard</span><span>Personal Finance Basics</span><span>added 2026-12-26</span></div>
+<h4 id="mortgage_refinancing">Mortgage Refinancing</h4>
+
+<p><strong>Mortgage refinancing</strong> means taking out a new home loan to pay off the one you already have. The house stays yours and you don't move. What changes is the debt attached to it: the interest rate, the monthly payment, the number of years left, sometimes the amount you owe, and often the lender. It helps to think of it as replacing a contract. Your old mortgage was priced on the day you signed it, using that day's interest rates, your credit, and your home's value. A refinance reprices all three as they stand today. If conditions have improved, you can lock in better terms. If they have worsened, the new loan may be no help, or may not be available at all.</p>
+
+<p>It matters because a mortgage is usually a household's largest debt, and the house its largest asset. A lower payment frees cash every month that gets spent or saved. A <strong>cash-out refinance</strong>, where the new loan is bigger than the old one and you pocket the difference, turns home value into spending money for renovations, tuition, or paying off credit cards. When millions of people do this at once, it moves the economy. Refinancing waves support consumer spending, keep lenders and title companies busy, and change the cash flows of mortgage-backed bonds. When refinancing dries up, that source of spending power goes with it. Central banks watch this channel because it is one way their rate decisions reach ordinary kitchens.</p>
+
+<p>The mechanics run in a fixed order. You apply, and the lender checks your income, debts, and credit score. An <strong>appraisal</strong> or an automated valuation then estimates what the house is worth, mainly by looking at <strong>comparable sales</strong>, or "comps": recent sales of similar homes nearby. The lender divides the loan you want by that value to get the <strong>loan-to-value ratio</strong>, or LTV. An underwriter approves the file and sets your rate. At closing, the new lender pays off the old loan and a new lien is recorded. You also pay <strong>closing costs</strong>, commonly around 2% to 5% of the loan, either in cash, added to the balance, or traded for a higher rate.</p>
+
+<p>The presenter put the valuation point plainly, speaking about your home's estimated value:</p>
+
+<blockquote>"Your home equity is not cash in your bank account. It is an estimate built from the houses around that's what they sold for. So, it sets much you can borrow against the house. It shapes what a refinancing looks like and for a lot of families, it's the biggest line on their balance sheet."</blockquote>
+
+<p><strong>Home equity</strong> is the estimated value minus what you owe. Suppose you owe $320,000 and comps put your house at $450,000. You have $130,000 of equity and an LTV of about 71%. If comps come in at $400,000 instead, your equity falls to $80,000 and your LTV jumps to 80%. Your house, your income, and your loan are identical in both cases. Only the estimate moved.</p>
+
+<p>That estimate changes what you can get. On a conventional loan, an LTV above 80% usually means paying <strong>private mortgage insurance</strong>, an extra monthly charge that protects the lender, and cash-out refinances are generally capped at 80% on a primary home. In the example above, at $450,000 you could borrow up to $360,000, which pays off the $320,000 and leaves up to $40,000 before costs. At $400,000 the cap is $320,000, exactly what you owe, so there is no cash to take out, and closing costs would have to come from your pocket. A valuation $50,000 lower erased the whole plan. Pricing tiers depend on LTV too, so even an approved loan can carry a worse rate.</p>
+
+<p>The video shows why those comps deserve a second look. KB Home's average selling price rose to about $470,000 even as orders fell 24% and cancellations hit 25%. Builders have been protecting sticker prices with concessions and <strong>rate buydowns</strong>, where the builder pays the lender upfront to lower the buyer's mortgage rate. Lennar said incentives took 12.8% of revenue, against a historical 4% to 6%. The presenter's illustration: a builder spends $30,000 buying down a rate, and the recorded sale price still shows full price. If that sale is used as a comp, it can make neighboring homes look more valuable than buyers would pay in cash. Appraisers are supposed to adjust for concessions, but they can only adjust for what gets disclosed and measured.</p>
+
+<p>To decide whether refinancing pays, people calculate the <strong>break-even point</strong>: closing costs divided by monthly savings. Take a $320,000, 30-year loan. At 7.15%, the December average the video cites from Freddie Mac, principal and interest run about $2,160 a month. At 6.21%, the year-earlier figure, they run about $1,960. The gap is roughly $200. If closing costs are $8,000, you break even in about 40 months. Stay in the house longer and you come out ahead. Sell or refinance again before then and you lose money. Notice the direction here: someone who borrowed at 6.21% has no reason to refinance at 7.15% just to lower their rate.</p>
+
+<p>Traders and investors watch refinancing closely. The Mortgage Bankers Association publishes a weekly refinance applications index, which tends to jump when rates fall. Owners of <strong>mortgage-backed securities</strong> care because a refinance pays the old loan off early. This is <strong>prepayment risk</strong>: when rates drop, investors get their money back just when they can only reinvest it at lower yields. When rates rise, borrowers hold on, and the bonds last longer than expected, which is called <strong>extension risk</strong>. Mortgage rates tend to follow the 10-year Treasury yield plus a spread, so that yield is a useful early signal. Rising refinance volume also points to more fee income for lenders and more potential household spending.</p>
+
+<p>The most common mistake is judging a refinance by the monthly payment alone. A lower payment can come from stretching the loan back out. If you are eight years into a 30-year mortgage and start a fresh 30-year term, you have added eight years of payments, and total interest may rise even at a lower rate. A "no-cost" refinance usually means the costs are hidden in a higher rate or a bigger balance. Rolling credit card debt into the mortgage lowers the interest rate, but converts unsecured debt into debt that can cost you the house. And the online estimate of your home's value is not the appraisal your lender will use.</p>
+
+<p>Refinancing tends to fail when people need it most. If values fall far enough that you owe more than the home is worth, you are <strong>underwater</strong>, and an ordinary refinance is generally off the table. This happened widely after 2007, when borrowers who had counted on refinancing out of adjustable-rate loans found they couldn't, and many defaulted. A job loss or a damaged credit score can close the door just as firmly. The video's warning fits here: if recorded prices are running ahead of the real market, equity that looks comfortable today could shrink once discounts show up in the sale prices themselves. A national median down just 0.1% says little about your street, especially if you live near a subdivision that is discounting heavily.</p>
+
+<p>Refinancing ties together several ideas worth knowing. It depends on <strong>interest rates</strong>, which set the price of the new loan, and on <strong>amortization</strong>, the schedule that shifts your payments from mostly interest toward mostly principal over time. It depends on <strong>leverage</strong>, since a modest change in home value produces a much larger percentage change in equity: in the earlier example, an 11% lower valuation cut equity by about 38%. It also has close cousins. A <strong>home equity loan</strong> or <strong>HELOC</strong> (home equity line of credit) lets you borrow against the house while keeping your existing first mortgage, which is often the better choice when that mortgage carries a low rate. In every version, the question is the same: what is the house worth, and what will borrowing against it cost?</p>
+<div class="concept-side">Related in this category: <a href="credit_score.html">Credit Score (FICO / VantageScore)</a>, <a href="used_vehicle_resale_value.html">Used Vehicle Resale Value (Residual Value)</a>, <a href="erisa_fiduciary_safe_harbor.html">ERISA Fiduciary Safe Harbor</a>, <a href="loan_amortization.html">Loan Amortization</a>, <a href="home_equity_line_of_credit.html">Home Equity Line of Credit (HELOC)</a>, <a href="margin_loan.html">Margin Loan</a></div>
+<button class="concept-done" data-slug="mortgage_refinancing" onclick="toggleDone('mortgage_refinancing')">&#x2713; Mark complete</button>
+<script>var BM_KEY = 'fg_c_mortgage_refinancing';</script>
+<script src="../../book.js"></script>
+<script src="../fg.js"></script>
+</body>
+</html>
