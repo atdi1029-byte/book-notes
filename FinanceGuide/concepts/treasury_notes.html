@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4efe8">
+<title>Treasury Notes (2- to 10-Year) - Finance Guide</title>
+<link rel="stylesheet" href="../../book.css">
+<style>
+.prog-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px; margin:1rem 0 1.5rem; }
+.prog-stat { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.7rem 0.9rem; }
+.prog-stat .n { display:block; font-size:1.5rem; color:#5a3e1a; line-height:1.1; }
+.prog-stat .l { display:block; font-size:0.75rem; color:#8a7a60; margin-top:0.2rem; }
+.prog-chart { position:relative; margin:0.5rem 0 0.4rem; }
+.prog-chart svg { width:100%; height:auto; display:block; overflow:visible; }
+.prog-chart .grid { stroke:#ddd3c0; stroke-width:1; }
+.prog-chart .axis { stroke:#c8bca4; stroke-width:1; }
+.prog-chart .tick { fill:#8a7a60; font-size:11px; }
+.prog-chart .ylab { fill:#8a7a60; font-size:11px; }
+.prog-chart .actual { fill:none; stroke:#9a5a22; stroke-width:2; stroke-linejoin:round; }
+.prog-chart .actual-dot { fill:#9a5a22; stroke:#f4efe8; stroke-width:2; }
+.prog-chart .model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .ceiling { stroke:#8a7a60; stroke-width:1; stroke-dasharray:2 4; }
+.prog-chart .here { stroke:#9a5a22; stroke-width:1; stroke-dasharray:2 3; opacity:0.6; }
+.prog-chart .dlabel { font-size:11px; fill:#3a2e1e; }
+.prog-chart .bar { fill:#9a5a22; opacity:0.75; }
+.prog-chart .bar.spike { fill:#6b3410; opacity:1; }
+.prog-legend .lg-spike::before { border-color:#6b3410; border-top-width:6px; }
+.prog-spikes { font-size:0.88rem; color:#5a3e1a; margin:-0.8rem 0 1.5rem; }
+.prog-chart .bar-model { fill:none; stroke:#0e9488; stroke-width:2; stroke-dasharray:6 4; }
+.prog-chart .hit { fill:transparent; cursor:crosshair; }
+.prog-tip { position:absolute; pointer-events:none; display:none;
+  background:#3a2e1e; color:#f4efe8; font-size:12px; line-height:1.4;
+  padding:6px 9px; border-radius:6px; white-space:nowrap; z-index:5; }
+.prog-legend { display:flex; gap:1.2rem; font-size:0.8rem; color:#5a3e1a;
+  margin:0 0 1.5rem; flex-wrap:wrap; }
+.prog-legend span::before { content:""; display:inline-block; width:18px; height:0;
+  border-top:2px solid; margin-right:6px; vertical-align:middle; }
+.prog-legend .lg-actual::before { border-color:#9a5a22; }
+.prog-legend .lg-model::before { border-color:#0e9488; border-top-style:dashed; }
+.prog-legend .lg-ceiling::before { border-color:#8a7a60; border-top-style:dotted; }
+.prog-eq { background:#e8e0d0; border:1px solid #d4c8b0; border-radius:8px;
+  padding:0.9rem 1.1rem; font-family:Georgia,serif; font-size:1.05rem; color:#3a2e1e;
+  margin:1rem 0; }
+.prog-eq .sub { display:block; font-size:0.85rem; color:#8a7a60; margin-top:0.4rem;
+  font-family:inherit; }
+.prog-note { font-size:0.85rem; color:#8a7a60; }
+.prog-link { font-size:0.85rem; margin:-0.8rem 0 1.2rem; }
+.prog-link a { color:#0e9488; }
+.ch-status { font-size:0.85rem; color:#5a3e1a; margin:-0.6rem 0 1.2rem; }
+.ch-status.done { color:#0e6b5f; background:#e3efe9; border:1px solid #b9d8cc;
+  border-radius:6px; padding:0.5rem 0.8rem; margin:0 0 1.2rem; }
+table.prog-table { font-size:0.85rem; margin:1rem 0; }
+.fg-bar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 1.5rem; padding: 0.6rem 0.9rem;
+  background: #e8e0d0; border-radius: 8px;
+  border: 1px solid #d4c8b0; font-size: 0.85rem;
+}
+.fg-btn {
+  background: none; border: 1px solid #d4c8b0; color: #3a2a1a;
+  padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+}
+.fg-btn:hover { border-color: #a08060; }
+.fg-btn.active { background: #a08060; color: #f4efe8; border-color: #a08060; }
+.fg-count { color: #a08060; margin-left: auto; }
+.tier { margin: 0 0 2rem; }
+.tier h2 {
+  font-weight: 400; font-size: 1.3rem; margin: 0 0 0.1rem;
+  padding-bottom: 0.35rem; border-bottom: 2px solid #d4c8b0;
+}
+.cat-card {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 0.7rem 0.9rem; margin: 0 0 0.5rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+  text-decoration: none; color: #3a2a1a; transition: all 0.2s;
+}
+.cat-card:hover { border-color: #a08060; background: #ded4c0; }
+.cat-card .cat-name { font-size: 1.05rem; }
+.cat-card .cat-count { margin-left: auto; color: #a08060; font-size: 0.8rem; white-space: nowrap; }
+.cat-card.done { opacity: 0.3; }
+.cat-card.fg-empty { display: none; }
+.tier-empty { color: #a08060; font-size: 0.8rem; margin: 0.4rem 0 0; }
+.concept-row {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 0.6rem 0.4rem; border-bottom: 1px solid #d4c8b0;
+  text-decoration: none; color: #3a2a1a;
+}
+.concept-row:hover { background: #ede5d6; }
+.concept-row .mark { width: 22px; text-align: center; color: #b8863b; flex: none; }
+.concept-row .mark.deep { color: #a08060; font-size: 0.7rem; }
+.concept-row.done .ctitle { opacity: 0.35; text-decoration: line-through; }
+.concept-row.fg-hidden, body.hide-done .concept-row.done,
+body.hide-done .cat-card.done { display: none; }
+.fg-hidden-note { color: #a08060; font-size: 0.8rem; margin: 0.6rem 0 0; }
+.books {
+  margin: 2rem 0 0; padding: 0.9rem 1.1rem;
+  background: #e8e0d0; border: 1px solid #d4c8b0; border-radius: 8px;
+}
+.books h3 { font-weight: 400; font-size: 1rem; margin: 0 0 0.4rem; }
+.books ul { margin: 0; padding-left: 1.2rem; }
+.books li { font-size: 0.85rem; margin: 0.15rem 0; }
+.concept-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  color: #a08060; font-size: 0.8rem; margin: 0 0 1.2rem;
+}
+.concept-meta .star { color: #b8863b; }
+.concept-side {
+  margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #d4c8b0;
+  color: #a08060; font-size: 0.85rem; line-height: 1.7;
+}
+.concept-side a { color: #3a2a1a; border-bottom: 1px dotted #a08060; text-decoration: none; }
+.concept-done {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1px solid #d4c8b0; border-radius: 4px;
+  padding: 0.3rem 0.8rem; cursor: pointer; font-size: 0.8rem;
+  color: #a08060; transition: all 0.2s; margin-top: 1.2rem;
+}
+.concept-done:hover { border-color: #4ade80; color: #4ade80; }
+.concept-done.on { border-color: #4ade80; background: #4ade80; color: #1a1008; }
+.back-link {
+  display: inline-block; margin-bottom: 1rem;
+  color: #a08060; text-decoration: none; font-size: 0.9rem;
+}
+.back-link:hover { color: #d4a574; }
+.vid-tab {
+  margin: 0 0 1.2rem; background: #e8e0d0; border: 1px solid #d4c8b0;
+  border-radius: 8px; overflow: hidden;
+}
+.vid-tab summary {
+  padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.85rem;
+  color: #3a2a1a; list-style: none; user-select: none;
+}
+.vid-tab summary::-webkit-details-marker { display: none; }
+.vid-tab summary::before {
+  content: '▶'; display: inline-block; margin-right: 0.5rem;
+  font-size: 0.7rem; transition: transform 0.2s;
+}
+.vid-tab[open] summary::before { transform: rotate(90deg); }
+.vid-tab .vid-status {
+  float: right; font-size: 0.75rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; margin-left: 0.5rem;
+}
+.vid-tab .vid-ok { background: #4ade8040; color: #2d6a4f; }
+.vid-tab .vid-err { background: #f8717140; color: #9b2c2c; }
+.vid-tab .vid-list {
+  padding: 0 0.9rem 0.7rem; margin: 0;
+  list-style: none; font-size: 0.8rem;
+}
+.vid-tab .vid-list li {
+  padding: 0.35rem 0; border-top: 1px solid #d4c8b0;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.vid-tab .vid-list .vid-date {
+  color: #a08060; white-space: nowrap; flex: none;
+}
+.vid-tab .vid-list .vid-concepts {
+  color: #a08060; white-space: nowrap; flex: none; font-size: 0.75rem;
+}
+.vid-tab .vid-none {
+  padding: 0.4rem 0.9rem 0.7rem; color: #a08060; font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none"
+ onclick="jumpToBookmark()">
+  <span class="bm-label" id="bmLabel"></span>
+  <button class="bm-clear"
+   onclick="event.stopPropagation();clearBookmark()">Clear</button>
+</div>
+<div class="bm-toast" id="bmToast"></div>
+<a class="back-link" href="../fixed-income-bonds.html">&larr; Fixed Income &amp; Bonds</a>
+
+<div class="concept-meta"><span><span class="star">&#9733;</span> must-know</span><span>Fixed Income &amp; Bonds</span><span>added 2026-12-29</span></div>
+<h4 id="treasury_notes">Treasury Notes (2- to 10-Year)</h4>
+
+<p>A <strong>Treasury note</strong> is a loan to the United States government that lasts more than one year and no more than ten. New notes are sold with terms of 2, 3, 5, 7 and 10 years. You hand over money, the Treasury pays you interest every six months, and at <strong>maturity</strong> it returns the <strong>face value</strong>, the principal amount printed on the security. Notes sit in the middle of the Treasury family. <strong>Bills</strong> mature in a year or less and pay no periodic interest, while <strong>bonds</strong> run for 20 or 30 years. A note's interest rate, called its <strong>coupon</strong>, is fixed on the day it is issued. Whatever happens to rates afterward, that payment never changes.</p>
+
+<p>Notes matter because their yields act as the base price of money for much of the economy. Lenders treat the U.S. government as the safest dollar borrower available, so everyone else pays the Treasury rate plus something extra. Thirty-year mortgage rates tend to follow the <strong>10-year yield</strong>, since most mortgages are repaid or refinanced well before 30 years. Car loans and many business loans key off shorter notes. Stock investors compare expected returns with what a note pays for taking almost no credit risk. And for the government itself, note yields decide how much of each year's budget goes to interest instead of anything else.</p>
+
+<p>New notes are sold at <strong>auction</strong> on a published schedule. The Treasury announces the size, and investors submit bids. A <strong>competitive bid</strong> names the lowest yield the buyer will accept. A <strong>noncompetitive bid</strong>, the usual route for individuals, simply accepts whatever the auction decides. The Treasury fills the noncompetitive bids, then accepts competitive bids from the lowest yield upward until the offering is sold. Every winner receives the same yield, the highest one accepted. The coupon is then set in an eighth-of-a-point step at or just below that yield. That is why a note auctioned at about 1.26% carries a 1.25% coupon.</p>
+
+<p>After the auction, notes trade all day in the <strong>secondary market</strong>, and here the key rule is that <strong>price and yield move in opposite directions</strong>. Suppose you own a note paying 1.25% and new ones pay 4.9%. Nobody will pay you full price for yours, so its price falls until a buyer's total return, the small coupons plus the gain back to face value at maturity, matches the current market. If rates fall, the reverse happens and older, higher-coupon notes trade above face value. The longer the remaining term, the bigger the price swing. <strong>Duration</strong> measures this: a one-point rise in yield costs a 2-year note roughly 2% and a 10-year note roughly 8%.</p>
+
+<p>The government rarely pays its notes off from savings. It usually sells a new note and uses the cash to retire the old one, a process called a <strong>rollover</strong>. The last week of December 2026 offered a clean example. The Treasury scheduled $183 billion of auctions: $69 billion of 2-year notes, $70 billion of 5-year notes and $44 billion of 7-year notes. Meanwhile, a $57 billion 5-year note sold in December 2021, when the Federal Reserve was holding rates near zero, was about to mature. Its replacement cleared at about 4.9%. The debt did not go away. Only its price changed, and the new price lasts until the end of 2031.</p>
+
+<p>The arithmetic is worth doing yourself. At 1.25%, $57 billion costs about $713 million a year in interest. At about 4.9%, the same amount costs about $2.8 billion, an increase of roughly $2 billion a year that buys nothing new. The same week, a 2-year note issued at 4.335% was replaced at 4.864%, adding about $365 million a year on $69 billion. So the problem is wider than cheap pandemic-era debt. And it keeps coming: the video noted that 5-year notes maturing in January and February were sold at 1.53% and 1.88%.</p>
+
+<blockquote>"It is a conveyor belt."</blockquote>
+
+<p>Traders grade each auction with a few numbers. The <strong>bid-to-cover ratio</strong> is total bids divided by the amount sold. The 2-year drew 2.47, down from 2.65 in November, and the 5-year drew 2.26, down from 2.37. A <strong>tail</strong> means the auction yield came in above where the note was trading just before the bidding deadline, a sign buyers wanted a little extra. <strong>Indirect bidders</strong>, a group that includes foreign central banks, show outside and overseas appetite. <strong>Primary dealers</strong>, large firms expected to bid at every auction, absorb what others do not want. Both December sales tailed slightly, but dealers were left with under 10%, so demand was soft rather than alarming.</p>
+
+<p>Investors also read yields against each other. The <strong>2-year yield</strong> is closely tied to what the market expects the Federal Reserve to do over the next two years. The 10-year reflects longer expectations for growth and inflation, plus a <strong>term premium</strong>, the extra pay for locking money up. Plotting yields by maturity gives the <strong>yield curve</strong>, and the gap between the 10-year and 2-year is one of its most watched measures. Normally it is positive. When short yields exceed long ones, the curve is <strong>inverted</strong>, which has often preceded recessions, though with long and unreliable delays. In practice, investors choose short notes for stability and longer ones when they want to bet on falling rates.</p>
+
+<p>The biggest misconception is that "safe" means the price cannot fall. A Treasury note carries very little <strong>default risk</strong>, but it has real <strong>interest rate risk</strong>. Investors learned this in 2022, when rapidly rising rates produced heavy losses on bonds, and in 2023, when Silicon Valley Bank failed partly because it had to confront large losses on longer-dated securities as depositors fled. If you hold a note to maturity you receive every promised payment, but inflation can still erode what those dollars buy. Two smaller points: a note's coupon is not the same as its current yield, and note interest is subject to federal income tax but exempt from state and local income taxes.</p>
+
+<p>It also pays to separate a story about demand from a story about price. The headlines grade an auction as strong or weak, but that verdict mostly fades within days. The yield stays on the books for the life of the note. Both December auctions cleared about 0.17 points higher than in November and more than a full point higher than a year earlier. Pricing the $139 billion of 2-year and 5-year notes at the old yields gives roughly $5 billion of annual interest, compared with about $6.8 billion at the new ones. A higher yield is not automatically abnormal. As the video argued, the 1.25% bargain was the unusual part.</p>
+
+<blockquote>"A soft auction is a one day story. A higher rate is a story that unfortunately lasts for years."</blockquote>
+
+<p>What would real trouble look like? Warning signs include a large tail, a sharply lower bid-to-cover and dealers suddenly stuck with a much bigger share. A weak 7-year auction in February 2021 showed all three and pushed yields up quickly. In March 2020, the trading market itself seized up as investors rushed to sell Treasuries for cash, and the Federal Reserve stepped in with enormous purchases. The slower danger is a feedback loop: higher rates raise interest costs, which widen deficits, which require more borrowing, which may push investors to demand still higher yields. That outcome is not inevitable, but each expensive rollover makes the budget math harder.</p>
+
+<p>The connections reach your own finances. In the video, the average 30-year mortgage had climbed from 6.18% to 7.21% in a year, about $273 more per month on a $400,000 loan. Companies borrow at the Treasury yield plus a <strong>credit spread</strong>, so even an unchanged spread means costlier debt when the base rises. Stocks feel it because future profits are worth less today when a safe note pays close to 5%. Savers get the other side of the trade, since Washington's interest bill is the noteholder's income. When you hear that the 10-year moved, think of it as the starting price for nearly every other kind of long-term money.</p>
+<div class="concept-side">Related in this category: <a href="two_year_treasury_yield.html">Two-Year Treasury Yield</a>, <a href="thirty_year_treasury_bond.html">30-Year Treasury Bond</a>, <a href="interest_coverage_ratio.html">Interest Coverage Ratio</a>, <a href="debt_rollover_risk.html">Debt Rollover Risk</a>, <a href="farm_debt_to_asset_ratio.html">Farm Debt-to-Asset Ratio</a>, <a href="farm_debt_service_ratio.html">Farm Debt Service Ratio</a></div>
+<button class="concept-done" data-slug="treasury_notes" onclick="toggleDone('treasury_notes')">&#x2713; Mark complete</button>
+<script>var BM_KEY = 'fg_c_treasury_notes';</script>
+<script src="../../book.js"></script>
+<script src="../fg.js"></script>
+</body>
+</html>
